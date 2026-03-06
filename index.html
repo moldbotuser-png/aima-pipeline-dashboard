@@ -1,1642 +1,238 @@
 <!DOCTYPE html>
-<html lang="pl" class="dark">
+<html lang="pl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GeoWebBuilder — Agent Pipeline Dashboard</title>
+<title>GeoWebBuilder — Pipeline Dashboard</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script>
-tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        brand: { 50:'#f0fdf4', 500:'#22c55e', 600:'#16a34a', 900:'#14532d' },
-        slate: { 850:'#1a2236', 925:'#0f172a' }
-      }
-    }
-  }
-}
-</script>
 <style>
-  body { background: #0d1117; color: #e6edf3; font-family: 'Inter', system-ui, sans-serif; }
-  .arrow { color: #4ade80; font-size: 1.4rem; line-height: 1; }
-  .card { background: #161b22; border: 1px solid #30363d; }
-  .card-active { border-color: #238636; }
-  .card-disabled { border-color: #8b1a1a; opacity: 0.75; }
-  .card-special { border-color: #9333ea; }
-  .badge-active { background: #238636; color: #aff3c8; }
-  .badge-disabled { background: #8b1a1a; color: #fca5a5; }
-  .badge-special { background: #581c87; color: #d8b4fe; }
-  .status-pill { padding: 2px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
-  .flow-box { background: #161b22; border: 1.5px solid #30363d; border-radius: 8px; padding: 8px 14px; font-size: 0.8rem; font-weight: 600; text-align: center; min-width: 100px; }
-  .flow-box.active { border-color: #22c55e; }
-  .flow-box.disabled { border-color: #ef4444; opacity: 0.7; }
-  .flow-box.external { border-color: #60a5fa; }
-  .section-title { font-size: 1.05rem; font-weight: 700; color: #7dd3fc; border-bottom: 1px solid #21262d; padding-bottom: 6px; margin-bottom: 12px; }
-  .tag { display: inline-block; background: #1c2128; border: 1px solid #30363d; border-radius: 4px; padding: 1px 7px; font-size: 0.7rem; color: #8b949e; margin: 1px; }
-  .tag-db { border-color: #1d4ed8; color: #93c5fd; background: #1e3a5f22; }
-  .tag-api { border-color: #7c3aed; color: #c4b5fd; background: #4c1d9522; }
-  .tag-mail { border-color: #0891b2; color: #67e8f9; background: #164e6322; }
-  .tag-file { border-color: #d97706; color: #fcd34d; background: #78350f22; }
-  .guard-row:hover { background: #1c2128; }
-  .timeline-bar { height: 6px; border-radius: 3px; }
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: #0d1117; }
-  ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
-  .tooltip { position: relative; }
-  .tooltip:hover .tooltip-text { display: block; }
-  .tooltip-text { display: none; position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%); background: #1c2128; border: 1px solid #30363d; border-radius: 6px; padding: 6px 10px; font-size: 0.7rem; white-space: nowrap; z-index: 99; color: #e6edf3; }
-  .nav-btn { padding: 4px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; background: #161b22; border: 1px solid #30363d; color: #8b949e; transition: all 0.15s; }
-  .nav-btn.active, .nav-btn:hover { background: #21262d; border-color: #22c55e; color: #4ade80; }
-  .section-panel { display: none; }
-  .section-panel.active { display: block; }
+body{background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif}
+.card{background:#161b22;border:1px solid #30363d;border-radius:8px}
+.tab-btn{padding:6px 14px;border-radius:6px;font-size:.8rem;font-weight:600;cursor:pointer;background:#161b22;border:1px solid #30363d;color:#8b949e;transition:all .15s}
+.tab-btn.on{background:#21262d;border-color:#22c55e;color:#4ade80}
+.panel{display:none}.panel.on{display:block}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.65rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.pill-ok{background:#1a4731;color:#4ade80}
+.pill-dis{background:#3b0d0d;color:#fca5a5}
+.pill-spe{background:#2e1065;color:#c4b5fd}
+.firm-card{background:#1c2128;border:1px solid #30363d;border-radius:6px;padding:8px 10px;margin-bottom:6px}
+.col-head{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:4px;margin-bottom:8px;text-align:center}
+.stat-num{font-size:2.2rem;font-weight:800;line-height:1}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#0d1117}::-webkit-scrollbar-thumb{background:#30363d;border-radius:2px}
 </style>
 </head>
 <body class="min-h-screen">
 
-<!-- Header -->
-<header class="border-b border-gray-800 bg-gray-950 sticky top-0 z-50">
-  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-    <div class="flex items-center gap-3">
-      <div class="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center text-lg">🌍</div>
+<header class="sticky top-0 z-50 border-b border-gray-800" style="background:#0d1117">
+  <div class="px-4 py-3 flex items-center justify-between flex-wrap gap-2">
+    <div class="flex items-center gap-2">
+      <span class="text-xl">🌍</span>
       <div>
-        <h1 class="text-base font-bold text-white">GeoWebBuilder</h1>
-        <p class="text-xs text-gray-500">Agent Pipeline Dashboard — <span id="lastUpdate"></span></p>
+        <div class="font-bold text-white text-sm">GeoWebBuilder</div>
+        <div class="text-xs text-gray-500">Pipeline · 2026-03-06</div>
       </div>
     </div>
-    <div class="flex gap-2 flex-wrap">
-      <button class="nav-btn active" onclick="showSection('pipeline')">🔀 Pipeline</button>
-      <button class="nav-btn" onclick="showSection('agents')">🤖 Agents</button>
-      <button class="nav-btn" onclick="showSection('dataflow')">🗄️ Data Flow</button>
-      <button class="nav-btn" onclick="showSection('cron')">⏰ Cron</button>
-      <button class="nav-btn" onclick="showSection('guards')">🛡️ Guards</button>
+    <div class="flex gap-2">
+      <button class="tab-btn on" onclick="show('kanban',this)">📋 Kanban</button>
+      <button class="tab-btn" onclick="show('agents',this)">🤖 Agents</button>
+      <button class="tab-btn" onclick="show('stats',this)">📊 Stats</button>
     </div>
   </div>
 </header>
 
-<main class="max-w-7xl mx-auto px-4 py-6">
+<main class="px-3 py-4 max-w-5xl mx-auto">
 
-<!-- ═══════════════════════ PIPELINE FLOW ═══════════════════════ -->
-<div id="sec-pipeline" class="section-panel active">
-  <h2 class="text-xl font-bold mb-1 text-white">Pipeline Flow</h2>
-  <p class="text-sm text-gray-500 mb-5">Ścieżka firmy od scrape Google Maps do wysłanego maila do klienta</p>
-
-  <!-- External Sources -->
-  <div class="flex flex-wrap items-start gap-2 mb-4">
-    <div class="text-xs text-blue-400 font-semibold uppercase tracking-wide mt-2 mr-2">Sources:</div>
-    <div class="flow-box external">🗺️ Google Maps<br><span class="text-blue-300 text-xs">Apify API</span></div>
-    <div class="flow-box external">📊 Google Sheets<br><span class="text-blue-300 text-xs">Mail Merge tab</span></div>
-    <div class="flow-box external">🤖 Gemini API<br><span class="text-blue-300 text-xs">Research + Prompts</span></div>
-    <div class="flow-box external">📁 Archive.org<br><span class="text-blue-300 text-xs">Wayback Machine</span></div>
-  </div>
-
-  <!-- Main pipeline flow -->
-  <div class="overflow-x-auto pb-4">
-    <div class="flex items-center gap-1 min-w-max flex-wrap" style="row-gap: 16px;">
-
-      <!-- STAGE 1: SCRAPE & ANALYZE -->
-      <div class="flex flex-col items-center">
-        <div class="text-xs text-gray-500 mb-1">① Scrape+Analyze</div>
-        <div class="flow-box active text-green-300">🚰 SOP Nalewak<br><span class="text-gray-400 text-xs">every 6h</span></div>
-        <div class="text-xs text-gray-500 mt-1">→ analyzed</div>
-      </div>
-      <div class="arrow mx-1">→</div>
-
-      <!-- STAGE 2: IMPORT -->
-      <div class="flex flex-col items-center">
-        <div class="text-xs text-gray-500 mb-1">② Import</div>
-        <div class="flow-box active text-green-300">📥 Mass Importer<br><span class="text-gray-400 text-xs">every 2h</span></div>
-        <div class="text-xs text-gray-500 mt-1">→ imported</div>
-      </div>
-      <div class="arrow mx-1">→</div>
-
-      <!-- STAGE 3: GENERATE -->
-      <div class="flex flex-col items-center">
-        <div class="text-xs text-gray-500 mb-1">③ Generate</div>
-        <div class="flex flex-col gap-1">
-          <div class="flow-box active text-green-300">⚙️ Generator<br><span class="text-gray-400 text-xs">every 2h</span></div>
-          <div class="flow-box active text-purple-300">🌐 Browser Gen<br><span class="text-gray-400 text-xs">every 2h</span></div>
-        </div>
-        <div class="text-xs text-gray-500 mt-1">→ url_ok</div>
-      </div>
-      <div class="arrow mx-1">→</div>
-
-      <!-- STAGE 4: VERIFY URL -->
-      <div class="flex flex-col items-center">
-        <div class="text-xs text-gray-500 mb-1">④ URL Check</div>
-        <div class="flex flex-col gap-1">
-          <div class="flow-box active text-green-300">🔗 URL Checker<br><span class="text-gray-400 text-xs">every 1h</span></div>
-          <div class="flow-box active text-yellow-300">🔧 Pipeline Fixer<br><span class="text-gray-400 text-xs">every 3h</span></div>
-        </div>
-        <div class="text-xs text-gray-500 mt-1">→ url_ok</div>
-      </div>
-      <div class="arrow mx-1">→</div>
-
-      <!-- STAGE 5: SCREENSHOT -->
-      <div class="flex flex-col items-center">
-        <div class="text-xs text-gray-500 mb-1">⑤ Screenshot</div>
-        <div class="flow-box active text-green-300">📸 Screenshotter<br><span class="text-gray-400 text-xs">every 1h</span></div>
-        <div class="text-xs text-gray-500 mt-1">→ screenshot_done</div>
-      </div>
-      <div class="arrow mx-1">→</div>
-
-      <!-- STAGE 6: QA -->
-      <div class="flex flex-col items-center">
-        <div class="text-xs text-gray-500 mb-1">⑥ QA</div>
-        <div class="flow-box active text-green-300">✅ QA Verifier<br><span class="text-gray-400 text-xs">every 1h</span></div>
-        <div class="text-xs text-gray-500 mt-1">→ qa_approved</div>
-      </div>
-      <div class="arrow mx-1">→</div>
-
-      <!-- STAGE 7: APPROVAL -->
-      <div class="flex flex-col items-center">
-        <div class="text-xs text-gray-500 mb-1">⑦ Approval</div>
-        <div class="flow-box active text-green-300">📧 Mailer-Rado<br><span class="text-gray-400 text-xs">every 30m</span></div>
-        <div class="text-xs text-gray-500 mt-1">→ sent_to_approval</div>
-      </div>
-      <div class="arrow mx-1">→</div>
-
-      <!-- Rado review -->
-      <div class="flex flex-col items-center">
-        <div class="text-xs text-gray-500 mb-1">👤 Review</div>
-        <div class="flow-box" style="border-color:#facc15; color:#fde68a;">🧑 Rado<br><span class="text-gray-400 text-xs">manual</span></div>
-        <div class="text-xs text-yellow-400 mt-1">"koty liza masło"</div>
-      </div>
-      <div class="arrow mx-1">→</div>
-
-      <!-- STAGE 8: SEND -->
-      <div class="flex flex-col items-center">
-        <div class="text-xs text-gray-500 mb-1">⑧ Send</div>
-        <div class="flow-box active text-green-300">🚀 Approver-Sender<br><span class="text-gray-400 text-xs">every 30m</span></div>
-        <div class="text-xs text-gray-500 mt-1">→ sent</div>
-      </div>
-      <div class="arrow mx-1">→</div>
-
-      <!-- STAGE 9: RESPONSE -->
-      <div class="flex flex-col items-center">
-        <div class="text-xs text-gray-500 mb-1">⑨ Monitor</div>
-        <div class="flow-box active text-green-300">📬 Response Collector<br><span class="text-gray-400 text-xs">every 2h</span></div>
-        <div class="text-xs text-green-400 mt-1">→ delivered 🎉</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Status flow diagram -->
-  <div class="mt-6 card rounded-xl p-4">
-    <div class="section-title">DB Status Flow</div>
-    <div class="flex flex-wrap items-center gap-2 text-sm">
-      <span class="px-2 py-1 rounded bg-blue-900 text-blue-200 text-xs">imported</span>
-      <span class="text-gray-500">→ Generator →</span>
-      <span class="px-2 py-1 rounded bg-green-900 text-green-200 text-xs">url_ok</span>
-      <span class="text-gray-500">→ Screenshotter →</span>
-      <span class="px-2 py-1 rounded bg-teal-900 text-teal-200 text-xs">screenshot_done</span>
-      <span class="text-gray-500">→ QA →</span>
-      <span class="px-2 py-1 rounded bg-emerald-900 text-emerald-200 text-xs">qa_approved</span>
-      <span class="text-gray-500">→ Mailer-Rado →</span>
-      <span class="px-2 py-1 rounded bg-yellow-900 text-yellow-200 text-xs">sent_to_approval</span>
-      <span class="text-gray-500">→ Approver →</span>
-      <span class="px-2 py-1 rounded bg-orange-900 text-orange-200 text-xs">sent</span>
-      <span class="text-gray-500">→ Response Collector →</span>
-      <span class="px-2 py-1 rounded bg-pink-900 text-pink-200 text-xs">delivered</span>
-    </div>
-    <div class="flex flex-wrap items-center gap-2 text-sm mt-3">
-      <span class="text-gray-500 text-xs">Error paths:</span>
-      <span class="px-2 py-1 rounded bg-red-900 text-red-200 text-xs">url_failed</span>
-      <span class="px-2 py-1 rounded bg-orange-900 text-orange-200 text-xs">do_naprawy</span>
-      <span class="px-2 py-1 rounded bg-orange-800 text-orange-200 text-xs">do_naprawy_nazwa</span>
-      <span class="px-2 py-1 rounded bg-orange-800 text-orange-200 text-xs">do_naprawy_jezyk</span>
-      <span class="px-2 py-1 rounded bg-orange-800 text-orange-200 text-xs">do_naprawy_content</span>
-      <span class="px-2 py-1 rounded bg-gray-800 text-gray-400 text-xs">skipped</span>
-      <span class="px-2 py-1 rounded bg-gray-800 text-gray-400 text-xs">email_not_found</span>
-      <span class="px-2 py-1 rounded bg-gray-800 text-gray-400 text-xs">email_bounced</span>
-    </div>
-    <div class="mt-3 text-xs text-gray-500">
-      🔄 <strong>do_naprawy*</strong> → picked up by Generator (re-generates site) · 
-      <strong>url_failed</strong> → Pipeline Fixer re-checks, or Generator re-deploys · 
-      <strong>email_bounced</strong> → Email Finder finds new email → url_ok
-    </div>
-  </div>
-
-  <!-- Support agents -->
-  <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
-    <div class="card rounded-lg p-3">
-      <div class="text-xs text-gray-500 mb-1">Support Agent</div>
-      <div class="font-semibold text-sm text-cyan-300">📧 Email Finder</div>
-      <div class="text-xs text-gray-400 mt-1">Finds missing emails · every 3h</div>
-    </div>
-    <div class="card rounded-lg p-3">
-      <div class="text-xs text-gray-500 mb-1">Support Agent</div>
-      <div class="font-semibold text-sm text-cyan-300">🧹 Tab Cleaner</div>
-      <div class="text-xs text-gray-400 mt-1">Closes stale browser tabs · every 3h</div>
-    </div>
-    <div class="card rounded-lg p-3 card-disabled">
-      <div class="text-xs text-gray-500 mb-1">Disabled</div>
-      <div class="font-semibold text-sm text-red-400">🏗️ Architekt</div>
-      <div class="text-xs text-gray-400 mt-1">Pipeline health monitor</div>
-    </div>
-    <div class="card rounded-lg p-3 card-disabled">
-      <div class="text-xs text-gray-500 mb-1">Disabled</div>
-      <div class="font-semibold text-sm text-red-400">🔴 Red Team Auditor</div>
-      <div class="text-xs text-gray-400 mt-1">Agent simulation & blind spot audit</div>
-    </div>
+<!-- ═══ KANBAN ═══ -->
+<div id="panel-kanban" class="panel on">
+  <p class="text-xs text-gray-500 mb-4">Pipeline firms — aktywne etapy</p>
+  <div class="overflow-x-auto pb-2">
+    <div id="kanban-board" class="flex gap-3 min-w-max"></div>
   </div>
 </div>
 
-<!-- ═══════════════════════ AGENT CARDS ═══════════════════════ -->
-<div id="sec-agents" class="section-panel">
-  <h2 class="text-xl font-bold mb-1 text-white">Agent Cards</h2>
-  <p class="text-sm text-gray-500 mb-5">Szczegółowe karty każdego agenta — rola, input, output, guardy</p>
-
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-    <!-- 1. SOP NALEWAK -->
-    <div class="card card-active rounded-xl p-4">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">🚰</span>
-            <h3 class="font-bold text-white">SOP Nalewak</h3>
-            <span class="status-pill badge-active">ACTIVE</span>
-          </div>
-          <p class="text-xs text-gray-400 mt-1">Pełny orchestrator pipeline'u — od Apify scrape po outreach draft</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-gray-500">Schedule</div>
-          <div class="text-sm font-mono text-green-400">0 */6 * * *</div>
-          <div class="text-xs text-gray-500">co 6h</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 text-xs mb-3">
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Input</div>
-          <div class="space-y-1">
-            <span class="tag tag-api">Apify API (Google Maps)</span>
-            <span class="tag tag-api">Gemini 2.5 Flash</span>
-            <span class="tag tag-api">Gemini 2.0 Flash + Search</span>
-            <span class="tag tag-api">Archive.org (Wayback)</span>
-            <span class="tag tag-db">geowebbuilder.db (dedup)</span>
-          </div>
-        </div>
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Output</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">firms_v2 (INSERT full record)</span>
-            <span class="tag tag-api">Google Sheets (push)</span>
-            <span class="tag tag-db">status → outreach_drafted</span>
-            <span class="tag tag-file">nalewak.log, nalewak_state.json</span>
-            <span class="tag tag-file">nalewak_batch_state.json</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-title text-xs">10-Step Pipeline</div>
-      <div class="flex flex-wrap gap-1 mb-3 text-xs">
-        <span class="tag">① Apify scrape</span>
-        <span class="tag">② Gemini viability</span>
-        <span class="tag">② Dedup vs DB</span>
-        <span class="tag">③ Push Sheets</span>
-        <span class="tag">④ Deep Research</span>
-        <span class="tag">⑤ Wayback check</span>
-        <span class="tag">⑥ Historical DNA</span>
-        <span class="tag">⑦ Mega-Prompt</span>
-        <span class="tag">⑧ Find emails</span>
-        <span class="tag">⑨ Outreach draft</span>
-        <span class="tag">~~⑩ BrowserUse~~ (DISABLED)</span>
-      </div>
-
-      <div class="section-title text-xs">Guardy</div>
-      <ul class="text-xs text-gray-400 space-y-1">
-        <li>🔒 Single-run lock (PID-based) — skips if another run active</li>
-        <li>🔒 Score ≥ 50 required to enter pipeline</li>
-        <li>🔒 Dedup by name+address against DB before processing</li>
-        <li>🔒 Resume-safe: batch_state saved after each step</li>
-        <li>🔒 Step 10 (BrowserUse) disabled — Browser Generator cron handles it</li>
-        <li>🔒 Rate limiting between Gemini calls (429 retry z exponential backoff)</li>
-      </ul>
-    </div>
-
-    <!-- 2. MASS IMPORTER -->
-    <div class="card card-active rounded-xl p-4">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">📥</span>
-            <h3 class="font-bold text-white">Mass Importer</h3>
-            <span class="status-pill badge-active">ACTIVE</span>
-          </div>
-          <p class="text-xs text-gray-400 mt-1">Czyta Google Sheets Mail Merge → importuje firmy do SQLite DB</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-gray-500">Schedule</div>
-          <div class="text-sm font-mono text-green-400">0 */2 * * *</div>
-          <div class="text-xs text-gray-500">co 2h</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 text-xs mb-3">
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Input</div>
-          <div class="space-y-1">
-            <span class="tag tag-api">Google Sheets (gog CLI)</span>
-            <span class="tag">Sheet: 1TtwzSCDpY4CvNvxDRC5OPpZeBP6n1X13M89r_vikMCI</span>
-            <span class="tag">Cols: B=name, C=address, D=phone, F=industry, M=url, X=mega_prompt, AB=email</span>
-          </div>
-        </div>
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Output</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">firms_v2 INSERT (status='imported')</span>
-            <span class="tag tag-db">firms_v2 UPDATE (protected statuses: backfill only)</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-title text-xs">Guardy</div>
-      <ul class="text-xs text-gray-400 space-y-1">
-        <li>🔒 Blocklist: instytucje publiczne (straż, policja, urząd, sąd, mops...)</li>
-        <li>🔒 Pominięte jeśli: brak email LUB brak URL (nie http://...)</li>
-        <li>🔒 Protected statuses: screenshot_done, qa_approved, sent_to_approval, approved, sent, url_failed → tylko backfill mega_prompt + brakujących pól, NIE zmienia status/deploy_url</li>
-        <li>🔒 Dedup: po mail_merge_row LUB email — UPDATE zamiast INSERT</li>
-      </ul>
-    </div>
-
-    <!-- 3. GENERATOR -->
-    <div class="card card-active rounded-xl p-4">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">⚙️</span>
-            <h3 class="font-bold text-white">Generator</h3>
-            <span class="status-pill badge-active">ACTIVE</span>
-          </div>
-          <p class="text-xs text-gray-400 mt-1">Generuje index.html z mega_prompt → deploy przez Vercel CLI</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-gray-500">Schedule</div>
-          <div class="text-sm font-mono text-green-400">0 */2 * * *</div>
-          <div class="text-xs text-gray-500">co 2h</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 text-xs mb-3">
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Input</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">firms_v2 WHERE status IN (imported, url_failed, do_naprawy*)</span>
-            <span class="tag">mega_prompt > 1200 chars</span>
-            <span class="tag">rado_thread_id IS NULL (nie w approval)</span>
-          </div>
-        </div>
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Output</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">deploy_url (Vercel *.vercel.app)</span>
-            <span class="tag tag-db">status → url_ok</span>
-            <span class="tag tag-file">/tmp/deploy_<slug>/index.html</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-title text-xs">Ścieżki deploy (priorytet)</div>
-      <div class="flex flex-wrap gap-1 mb-3 text-xs">
-        <span class="tag" style="border-color:#16a34a">D3 Vercel CLI (DEFAULT) ~2min</span>
-        <span class="tag">D1 GitHub Sync (tylko fix PATH B)</span>
-        <span class="tag">D2 ZIP (fallback)</span>
-        <span class="tag" style="color:#ef4444">AI Studio Cloud Run DISABLED</span>
-      </div>
-
-      <div class="section-title text-xs">Guardy</div>
-      <ul class="text-xs text-gray-400 space-y-1">
-        <li>🔒 Concurrency: READ status → if != expected → SKIP (inne instance wzięło)</li>
-        <li>🔒 Immediately UPDATE status='generating' before starting</li>
-        <li>🔒 1 firma per run</li>
-        <li>🔒 deploy_url validation: musi być *.vercel.app, HTTP 200, content > 1KB</li>
-        <li>🔒 Odrzuca generic URL: gemini-explorer, my-google-ai-studio-applet, app-323471395007</li>
-        <li>🔒 NIGDY nie zmienia firm z rado_thread_id</li>
-      </ul>
-    </div>
-
-    <!-- 4. URL CHECKER -->
-    <div class="card card-active rounded-xl p-4">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">🔗</span>
-            <h3 class="font-bold text-white">URL Checker</h3>
-            <span class="status-pill badge-active">ACTIVE</span>
-          </div>
-          <p class="text-xs text-gray-400 mt-1">HTTP check deploy_url → url_ok lub url_failed (bash)</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-gray-500">Schedule</div>
-          <div class="text-sm font-mono text-green-400">0 * * * *</div>
-          <div class="text-xs text-gray-500">co 1h</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 text-xs mb-3">
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Input</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">firms_v2 WHERE status IN ('deployed','url_failed')</span>
-            <span class="tag">LIMIT 12 per run (ordered by last check ASC)</span>
-          </div>
-        </div>
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Output</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">status → url_ok (HTTP 200)</span>
-            <span class="tag tag-db">status → url_failed (HTTP != 200)</span>
-            <span class="tag tag-db">last_http_code, last_http_check</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-title text-xs">Guardy</div>
-      <ul class="text-xs text-gray-400 space-y-1">
-        <li>🔒 Nie sprawdza url_ok (race condition z Screenshotter)</li>
-        <li>🔒 1 retry dla 503/500/000 (cold start)</li>
-        <li>🔒 Blokuje generic URLs (my-google-ai-studio-applet, app-323471395007) → url_failed</li>
-        <li>🔒 curl timeout: 10s</li>
-      </ul>
-    </div>
-
-    <!-- 5. PIPELINE FIXER -->
-    <div class="card card-active rounded-xl p-4">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">🔧</span>
-            <h3 class="font-bold text-white">Pipeline Fixer</h3>
-            <span class="status-pill badge-active">ACTIVE</span>
-          </div>
-          <p class="text-xs text-gray-400 mt-1">Re-sprawdza url_failed firmy — recovery bez re-deploy</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-gray-500">Schedule</div>
-          <div class="text-sm font-mono text-green-400">0 */3 * * *</div>
-          <div class="text-xs text-gray-500">co 3h</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 text-xs mb-3">
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Input</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">firms_v2 WHERE status='url_failed'</span>
-            <span class="tag">deploy_url IS NOT NULL</span>
-            <span class="tag">Excluded: my-google-ai-studio, app-323471395007</span>
-          </div>
-        </div>
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Output</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">status → url_ok (HTTP 200 + correct content)</span>
-            <span class="tag tag-db">last_http_code, last_http_check updated</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-title text-xs">Guardy</div>
-      <ul class="text-xs text-gray-400 space-y-1">
-        <li>🔒 Max 10 firm per run</li>
-        <li>🔒 Weryfikuje content: HTTP 200 + title pasuje do nazwy firmy</li>
-        <li>🔒 Generic Cloud Run URLs → error_message "needs redeploy via Generator"</li>
-        <li>🔒 NIGDY nie deployuje — tylko re-check</li>
-        <li>🔒 curl timeout: 15s</li>
-      </ul>
-    </div>
-
-    <!-- 6. SCREENSHOTTER -->
-    <div class="card card-active rounded-xl p-4">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">📸</span>
-            <h3 class="font-bold text-white">Screenshotter</h3>
-            <span class="status-pill badge-active">ACTIVE</span>
-          </div>
-          <p class="text-xs text-gray-400 mt-1">PNG screenshot + scrolling GIF dla url_ok firm</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-gray-500">Schedule</div>
-          <div class="text-sm font-mono text-green-400">30 * * * *</div>
-          <div class="text-xs text-gray-500">co 1h (offset :30)</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 text-xs mb-3">
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Input</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">firms_v2 WHERE status='url_ok' AND screenshot_path IS NULL</span>
-            <span class="tag">Query B: screenshot_done/qa_approved bez GIF → tylko GIF</span>
-            <span class="tag tag-mail">browser (profile="openclaw")</span>
-          </div>
-        </div>
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Output</div>
-          <div class="space-y-1">
-            <span class="tag tag-file">~/.openclaw/geowebbuilder/assets/<slug>.png</span>
-            <span class="tag tag-file">~/.openclaw/geowebbuilder/assets/<slug>.gif</span>
-            <span class="tag tag-db">screenshot_path, gif_path</span>
-            <span class="tag tag-db">status → screenshot_done</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-title text-xs">Guardy</div>
-      <ul class="text-xs text-gray-400 space-y-1">
-        <li>🔒 Max 5 firm per run (PNG), max 3 (GIF-only)</li>
-        <li>🔒 ZAWSZE scroll strony przed screenshot (lazy loading fix)</li>
-        <li>🔒 Anti-fraud: rozmiar > 10KB, unikalny MD5</li>
-        <li>🔒 Pliki TYLKO w ~/.openclaw/geowebbuilder/assets/ (nie /tmp/)</li>
-        <li>🔒 GIF: Python Pillow (NIE ImageMagick), 80 frames, 50KB-10MB</li>
-        <li>🔒 Verify URL 200 przed otwarciem; jeśli 404 → url_failed</li>
-        <li>🔒 Close tab po każdej firmie</li>
-      </ul>
-    </div>
-
-    <!-- 7. QA VERIFIER -->
-    <div class="card card-active rounded-xl p-4">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">✅</span>
-            <h3 class="font-bold text-white">QA Verifier</h3>
-            <span class="status-pill badge-active">ACTIVE</span>
-          </div>
-          <p class="text-xs text-gray-400 mt-1">Sprawdza screenshot: język, nazwa firmy, content, adres</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-gray-500">Schedule</div>
-          <div class="text-sm font-mono text-green-400">15 * * * *</div>
-          <div class="text-xs text-gray-500">co 1h (offset :15)</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 text-xs mb-3">
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Input</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">firms_v2 WHERE status='screenshot_done'</span>
-            <span class="tag">screenshot_path IS NOT NULL</span>
-            <span class="tag">rado_thread_id IS NULL</span>
-            <span class="tag tag-mail">image tool (vision model)</span>
-          </div>
-        </div>
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Output</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">status → qa_approved</span>
-            <span class="tag tag-db">status → do_naprawy_jezyk</span>
-            <span class="tag tag-db">status → do_naprawy_nazwa</span>
-            <span class="tag tag-db">status → do_naprawy_content</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-title text-xs">Checks</div>
-      <div class="flex flex-wrap gap-1 mb-3 text-xs">
-        <span class="tag">① Język (adres → oczekiwany)</span>
-        <span class="tag">② Nazwa firmy (nie inna, nie literówka)</span>
-        <span class="tag">③ Content (min 3 sekcje)</span>
-        <span class="tag">④ Adres (ulica+nr widoczne)</span>
-        <span class="tag">⑤ Email domain cross-check (curl)</span>
-        <span class="tag">⑥ Screenshot MD5 dedup</span>
-      </div>
-
-      <div class="section-title text-xs">Guardy</div>
-      <ul class="text-xs text-gray-400 space-y-1">
-        <li>🔒 NULL guard: brak screenshot_path → skip; brak adresu → do_naprawy_content</li>
-        <li>🔒 Puste sekcje (IntersectionObserver) NIE są bugiem — nie odrzuca</li>
-        <li>🔒 Max 5 firm per run</li>
-        <li>🔒 Nazwy z &lt;br&gt; i skróty w navbarze są OK</li>
-        <li>🔒 DNS fallback gdy curl timeout na email domain check</li>
-      </ul>
-    </div>
-
-    <!-- 8. MAILER-RADO -->
-    <div class="card card-active rounded-xl p-4">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">📧</span>
-            <h3 class="font-bold text-white">Mailer-Rado</h3>
-            <span class="status-pill badge-active">ACTIVE</span>
-          </div>
-          <p class="text-xs text-gray-400 mt-1">Wysyła 2-etapowe emaile do Rado (user@aima.marketing) z approval request</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-gray-500">Schedule</div>
-          <div class="text-sm font-mono text-green-400">*/30 * * * *</div>
-          <div class="text-xs text-gray-500">co 30 min</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 text-xs mb-3">
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Input</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">firms_v2 WHERE status='qa_approved' AND gif_path IS NOT NULL</span>
-            <span class="tag">rado_thread_id IS NULL AND client_sent_at IS NULL</span>
-            <span class="tag">rado_send_count &lt; 2</span>
-            <span class="tag tag-file">avatars.json (wybór avatara)</span>
-          </div>
-        </div>
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Output</div>
-          <div class="space-y-1">
-            <span class="tag tag-mail">ETAP 1: email do user@aima.marketing</span>
-            <span class="tag tag-mail">ETAP 2: reply z GIF w tym samym wątku</span>
-            <span class="tag tag-db">rado_thread_id, rado_sent_at</span>
-            <span class="tag tag-db">status → sent_to_approval</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-title text-xs">Email Template</div>
-      <div class="text-xs text-gray-400 mb-3">
-        <strong>Subject:</strong> {ULICA_NR} — zapytanie o {TYP_USLUGI}<br>
-        <strong>Body:</strong> Pełna treść kliencka (copy-paste ready) + metadata dla Rado po podpisie<br>
-        <strong>ETAP 2:</strong> GIF scrollujący — Rado ocenia wizualnie
-      </div>
-
-      <div class="section-title text-xs">Guardy</div>
-      <ul class="text-xs text-gray-400 space-y-1">
-        <li>🔒 Gmail dedup: szuka subject w inbox z 14 dni — nie wysyła duplikatu</li>
-        <li>🔒 ETAP 1 → UPDATE DB natychmiast → dopiero ETAP 2</li>
-        <li>🔒 Wymagany GIF — bez GIF skip firma</li>
-        <li>🔒 Blocklist instytucji publicznych (gov, straż, sąd...)</li>
-        <li>🔒 Avatar system: Kacper (M) vs Zuzia (F) — różne formy czasownikowe</li>
-        <li>🔒 deploy_url validation: *.vercel.app lub *.run.app</li>
-        <li>🔒 Max 5 firm per run</li>
-      </ul>
-    </div>
-
-    <!-- 9. APPROVER-SENDER -->
-    <div class="card card-active rounded-xl p-4">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">🚀</span>
-            <h3 class="font-bold text-white">Approver-Sender</h3>
-            <span class="status-pill badge-active">ACTIVE</span>
-          </div>
-          <p class="text-xs text-gray-400 mt-1">Czyta approval Rado → wysyła maile do klientów z avatara</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-gray-500">Schedule</div>
-          <div class="text-sm font-mono text-green-400">5,35 * * * *</div>
-          <div class="text-xs text-gray-500">co 30 min (offset :05)</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 text-xs mb-3">
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Input</div>
-          <div class="space-y-1">
-            <span class="tag tag-mail">Gmail: "koty liza masło" from Rado (24h)</span>
-            <span class="tag tag-db">firms_v2 WHERE rado_thread_id IS NOT NULL AND client_sent_at IS NULL</span>
-            <span class="tag tag-file">avatars.json</span>
-          </div>
-        </div>
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Output</div>
-          <div class="space-y-1">
-            <span class="tag tag-mail">Email do klienta (z avatar email)</span>
-            <span class="tag tag-mail">ETAP 2: reply z GIF</span>
-            <span class="tag tag-db">client_thread_id, client_sent_at, client_from_email</span>
-            <span class="tag tag-db">status → sent</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-title text-xs">Approval Parsing</div>
-      <div class="flex flex-wrap gap-1 mb-3 text-xs">
-        <span class="tag" style="border-color:#16a34a">✅ "koty liza masło" → SEND</span>
-        <span class="tag" style="border-color:#dc2626">❌ "błąd"/"cofnij" → do_naprawy</span>
-        <span class="tag" style="border-color:#d97706">💬 feedback → keep rado_thread_id</span>
-        <span class="tag">📤 >8h no reply → escalate do radoslaw.kmita@mta.digital</span>
-      </div>
-
-      <div class="section-title text-xs">Guardy</div>
-      <ul class="text-xs text-gray-400 space-y-1">
-        <li>🔒 Daily limit: max 60 sends/day (daily_sends table)</li>
-        <li>🔒 Avatar: [AVATAR: email] tag z approval thread → DB → default</li>
-        <li>🔒 Avatar mismatch → STOP, nie wysyła</li>
-        <li>🔒 deploy_url validation przed wysyłką (nie stara strona klienta!)</li>
-        <li>🔒 Duplicate check: `gog gmail search to:<email>` przed wysyłką</li>
-        <li>🔒 Blocklist instytucji publicznych</li>
-        <li>🔒 TYLKO "koty liza masło" FROM Rado — nie od nas samych</li>
-      </ul>
-    </div>
-
-    <!-- 10. RESPONSE COLLECTOR -->
-    <div class="card card-active rounded-xl p-4">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">📬</span>
-            <h3 class="font-bold text-white">Response Collector</h3>
-            <span class="status-pill badge-active">ACTIVE</span>
-          </div>
-          <p class="text-xs text-gray-400 mt-1">Skanuje Gmail po odpowiedziach klientów i bouncach</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-gray-500">Schedule</div>
-          <div class="text-sm font-mono text-green-400">50 */2 * * *</div>
-          <div class="text-xs text-gray-500">co 2h (offset :50)</div>
-        </div>
-      </div>
-
-      <div class="grid grid-calls-2 gap-3 text-xs mb-3">
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Input</div>
-            <div class="space-y-1">
-              <span class="tag tag-mail">kacper.aima@gmail.com (subject:zapytanie, 7d)</span>
-              <span class="tag tag-mail">moldbotuser@gmail.com (backup)</span>
-              <span class="tag tag-db">firms_v2 (match by client_thread_id)</span>
-            </div>
-          </div>
-          <div>
-            <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Output</div>
-            <div class="space-y-1">
-              <span class="tag tag-db">status → delivered (positive)</span>
-              <span class="tag tag-db">status → skipped (negative)</span>
-              <span class="tag tag-db">status → email_bounced (bounce)</span>
-              <span class="tag">Telegram alert Rado (tylko positive)</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-title text-xs">Klasyfikacja odpowiedzi</div>
-      <div class="flex flex-wrap gap-1 mb-3 text-xs">
-        <span class="tag" style="border-color:#16a34a">🔥 Positive → delivered + Telegram alert</span>
-        <span class="tag" style="border-color:#dc2626">❌ Negative → skipped</span>
-        <span class="tag">🤖 OOO/Auto → skip</span>
-        <span class="tag">📛 Bounce → email_bounced</span>
-      </div>
-
-      <div class="section-title text-xs">Guardy</div>
-      <ul class="text-xs text-gray-400 space-y-1">
-        <li>🔒 Tylko threads z [3+ msgs] (potencjalna odpowiedź klienta)</li>
-        <li>🔒 Nie aktualizuje jeśli status != 'sent'</li>
-        <li>🔒 Telegram alert TYLKO dla positive (nie bounce/negative)</li>
-      </ul>
-    </div>
-
-    <!-- 11. EMAIL FINDER -->
-    <div class="card card-active rounded-xl p-4">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">🔍</span>
-            <h3 class="font-bold text-white">Email Finder</h3>
-            <span class="status-pill badge-active">ACTIVE</span>
-          </div>
-          <p class="text-xs text-gray-400 mt-1">Znajduje brakujące emaile dla firm (stara strona → domain → web search)</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-gray-500">Schedule</div>
-          <div class="text-sm font-mono text-green-400">0 */3 * * *</div>
-          <div class="text-xs text-gray-500">co 3h</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 text-xs mb-3">
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Input</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">firms_v2 WHERE email IS NULL (max 5)</span>
-            <span class="tag tag-db">firms_v2 WHERE status='email_bounced' (priority)</span>
-            <span class="tag">api.py get_no_email</span>
-            <span class="tag">web_fetch, web_search</span>
-          </div>
-        </div>
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Output</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">firms_v2 SET email, status</span>
-            <span class="tag tag-api">Google Sheets (col AB)</span>
-            <span class="tag tag-db">bounced → url_ok (nie qa_approved!)</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-title text-xs">Źródła (priorytet)</div>
-      <div class="flex flex-wrap gap-1 mb-3 text-xs">
-        <span class="tag">① old_website /kontakt</span>
-        <span class="tag">② domain guess (kontakt@, info@)</span>
-        <span class="tag">③ web_search "&lt;name&gt; &lt;city&gt; email"</span>
-        <span class="tag">④ Google Maps listing</span>
-      </div>
-
-      <div class="section-title text-xs">Guardy</div>
-      <ul class="text-xs text-gray-400 space-y-1">
-        <li>🔒 Cross-check: email domain musi pasować do firmy (nie inny biznes!)</li>
-        <li>🔒 Address match: website przy email domain musi mieć ten sam adres</li>
-        <li>🔒 NIGDY nie fabrykowuje emaili</li>
-        <li>🔒 Bounced: nowy email MUSI być inny niż bounced</li>
-        <li>🔒 Bounce recovery → status='url_ok' (pełny pipeline od nowa)</li>
-      </ul>
-    </div>
-
-    <!-- 12. TAB CLEANER -->
-    <div class="card card-active rounded-xl p-4">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">🧹</span>
-            <h3 class="font-bold text-white">Tab Cleaner</h3>
-            <span class="status-pill badge-active">ACTIVE</span>
-          </div>
-          <p class="text-xs text-gray-400 mt-1">Zamyka stare taby przeglądarki (*.run.app, *.vercel.app) + service workers</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-gray-500">Schedule</div>
-          <div class="text-sm font-mono text-green-400">20 */3 * * *</div>
-          <div class="text-xs text-gray-500">co 3h (offset :20)</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 text-xs mb-3">
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Input</div>
-          <div class="space-y-1">
-            <span class="tag tag-mail">browser tabs (profile="openclaw")</span>
-          </div>
-        </div>
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Output</div>
-          <div class="space-y-1">
-            <span class="tag">Taby zamknięte (browser action=close)</span>
-            <span class="tag">Service workers usunięte</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-title text-xs">Guardy</div>
-      <ul class="text-xs text-gray-400 space-y-1">
-        <li>🔒 NIGDY nie zamyka: aistudio.google.com (Generator pracuje!)</li>
-        <li>🔒 NIGDY nie zamyka: localhost / 192.168.* (Mission Control)</li>
-        <li>🔒 Zamyka: *.run.app, *.vercel.app preview taby</li>
-        <li>🔒 Zamyka: stale service workers z *.run.app / *.vercel.app</li>
-      </ul>
-    </div>
-
-    <!-- 13. BROWSER GENERATOR -->
-    <div class="card card-active rounded-xl p-4" style="border-color:#7c3aed">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">🌐</span>
-            <h3 class="font-bold text-white">Browser Generator</h3>
-            <span class="status-pill badge-special">ACTIVE</span>
-          </div>
-          <p class="text-xs text-gray-400 mt-1">Generuje prototypy przez AI Studio (przeglądarka OpenClaw) → Cloud Run deploy</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-gray-500">Schedule</div>
-          <div class="text-sm font-mono text-purple-400">0 */2 * * *</div>
-          <div class="text-xs text-gray-500">co 2h</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 text-xs mb-3">
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Input</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">firms_v2 WHERE status IN (url_failed, do_naprawy*)</span>
-            <span class="tag">deploy_url IS NULL lub generic (323471395007)</span>
-            <span class="tag">mega_prompt > 200 chars</span>
-            <span class="tag tag-mail">browser profile="openclaw" (AI Studio)</span>
-          </div>
-        </div>
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Output</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">deploy_url (*.run.app)</span>
-            <span class="tag tag-db">ai_studio_url</span>
-            <span class="tag tag-db">status → url_ok</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-title text-xs">AI Studio Steps</div>
-      <div class="flex flex-wrap gap-1 mb-3 text-xs">
-        <span class="tag">① Navigate aistudio.google.com/apps</span>
-        <span class="tag">② Check login</span>
-        <span class="tag">③ Condense mega_prompt (max 600 chars)</span>
-        <span class="tag">④ JS inject prompt</span>
-        <span class="tag">⑤ Click Build</span>
-        <span class="tag">⑥ Wait max 5min</span>
-        <span class="tag">⑦ Publish → Cloud Run URL</span>
-        <span class="tag">⑧ Close tab</span>
-      </div>
-
-      <div class="section-title text-xs">Guardy</div>
-      <ul class="text-xs text-gray-400 space-y-1">
-        <li>🔒 Daily limit: max 30 deploys/day (zlicza url_ok z run.app dzisiaj)</li>
-        <li>🔒 Max 2 firm per run</li>
-        <li>🔒 LOGIN_REQUIRED → STOP (Rado musi się zalogować)</li>
-        <li>🔒 Quota exceeded → "Choose API key" → Default Gemini Project</li>
-        <li>🔒 NIGDY nie rusza firm z rado_thread_id</li>
-      </ul>
-    </div>
-
-    <!-- 14. REASON AUDITOR -->
-    <div class="card card-active rounded-xl p-4">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">🕵️</span>
-            <h3 class="font-bold text-white">Reason Auditor</h3>
-            <span class="status-pill badge-active">ACTIVE</span>
-          </div>
-          <p class="text-xs text-gray-400 mt-1">Waliduje powód kontaktu — sprawdza czy prototyp jest lepszy od istniejącej strony</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-gray-500">Schedule</div>
-          <div class="text-sm font-mono text-green-400">45 */4 * * *</div>
-          <div class="text-xs text-gray-500">co 4h</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 text-xs mb-3">
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Input</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">firms_v2 WHERE status IN (url_ok, screenshot_done, qa_approved)</span>
-            <span class="tag">Max 4 per run</span>
-            <span class="tag tag-file">reason_auditor.sh</span>
-          </div>
-        </div>
-        <div>
-          <div class="text-gray-500 mb-1 font-semibold uppercase tracking-wide">Output</div>
-          <div class="space-y-1">
-            <span class="tag tag-db">status → do_naprawy_content (invalid reason)</span>
-            <span class="tag tag-db">mega_prompt enriched z [EXISTING_WEBSITE_AUDIT]</span>
-            <span class="tag tag-db">reason_audit_status updated</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-title text-xs">Guardy</div>
-      <ul class="text-xs text-gray-400 space-y-1">
-        <li>🔒 STATUS PROTECTION: nie rusza sent_to_approval, sent, delivered, approved!</li>
-        <li>🔒 Wykrywa: "brak strony" ale strona istnieje → do_naprawy_content</li>
-        <li>🔒 Brak emaili do klientów</li>
-      </ul>
-    </div>
-
-    <!-- 15. ARCHITEKT (DISABLED) -->
-    <div class="card card-disabled rounded-xl p-4">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">🏗️</span>
-            <h3 class="font-bold text-white">Architekt</h3>
-            <span class="status-pill badge-disabled">DISABLED</span>
-          </div>
-          <p class="text-xs text-gray-400 mt-1">Monitoring pipeline health, bottleneck detection, cron verification</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-gray-500">Schedule</div>
-          <div class="text-sm font-mono text-red-400">— disabled —</div>
-          <div class="text-xs text-gray-500">było: co 2h (Opus)</div>
-        </div>
-      </div>
-      <ul class="text-xs text-gray-400 space-y-1">
-        <li>🔒 Sprawdza pipeline status counts, alert progi</li>
-        <li>🔒 Weryfikuje stan wszystkich 13 cronów</li>
-        <li>🔒 Czyta red-team-state.json dla 🔴 findings</li>
-        <li>🔒 Short report (5-10 linii) tylko gdy problem</li>
-      </ul>
-    </div>
-
-    <!-- 16. RED TEAM AUDITOR (DISABLED) -->
-    <div class="card card-disabled rounded-xl p-4">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">🔴</span>
-            <h3 class="font-bold text-white">Red Team Auditor</h3>
-            <span class="status-pill badge-disabled">DISABLED</span>
-          </div>
-          <p class="text-xs text-gray-400 mt-1">Role-play agent simulation — identyfikuje blind spoty, race conditions, false positives</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-gray-500">Schedule</div>
-          <div class="text-sm font-mono text-red-400">— disabled —</div>
-        </div>
-      </div>
-      <div class="section-title text-xs">Znane odkrycia (historyczne)</div>
-      <ul class="text-xs text-gray-400 space-y-1">
-        <li>① IntersectionObserver lazy loading → Screenshotter musi scrollować</li>
-        <li>② QA false positive na &lt;br&gt; w H1</li>
-        <li>③ Race condition: Generator → url_ok → stary screenshot → QA → do_naprawy (pętla)</li>
-        <li>④ Mailer-Rado wysyłał PNG zamiast GIF (Rado odrzucał)</li>
-        <li>⑤ rado_thread_id nadpisywane przez Reason Auditor</li>
-        <li>⑥ Email-firma mismatch (Praxis email → inna firma)</li>
-      </ul>
-    </div>
-
-  </div><!-- end grid -->
+<!-- ═══ AGENTS ═══ -->
+<div id="panel-agents" class="panel">
+  <p class="text-xs text-gray-500 mb-4">Agenci pipeline — schedule i status</p>
+  <div id="agents-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
 </div>
 
-<!-- ═══════════════════════ DATA FLOW ═══════════════════════ -->
-<div id="sec-dataflow" class="section-panel">
-  <h2 class="text-xl font-bold mb-1 text-white">Data Flow</h2>
-  <p class="text-sm text-gray-500 mb-5">Kto czyta/pisze co do bazy danych i innych systemów</p>
-
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-    <!-- DB Reads -->
-    <div class="card rounded-xl p-4">
-      <div class="section-title">📖 DB Reads (firms_v2)</div>
-      <div class="space-y-2">
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-green-400">Nalewak</div>
-          <div class="text-gray-400">SELECT LOWER(name), LOWER(address) FROM firms_v2 → dedup check</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-green-400">Generator</div>
-          <div class="text-gray-400">SELECT id,name,status,ai_studio_url,deploy_url,mega_prompt WHERE status IN (imported,url_failed,do_naprawy*) ORDER BY priority</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-green-400">URL Checker</div>
-          <div class="text-gray-400">SELECT id,name,deploy_url WHERE status IN ('deployed','url_failed') ORDER BY last_http_check ASC LIMIT 12</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-green-400">Pipeline Fixer</div>
-          <div class="text-gray-400">SELECT id,name,deploy_url,error_message WHERE status='url_failed' AND deploy_url NOT LIKE '%generic%' LIMIT 10</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-green-400">Screenshotter</div>
-          <div class="text-gray-400">Query A: status='url_ok' AND screenshot_path IS NULL LIMIT 5<br>Query B: status IN (qa_approved,screenshot_done) AND gif_path IS NULL LIMIT 3</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-green-400">QA Verifier</div>
-          <div class="text-gray-400">SELECT id,name,address,email,screenshot_path,deploy_url WHERE status='screenshot_done' AND rado_thread_id IS NULL LIMIT 5</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-green-400">Mailer-Rado</div>
-          <div class="text-gray-400">SELECT id,name,deploy_url,email,gif_path,avatar_email,website_issue WHERE status='qa_approved' AND gif_path IS NOT NULL AND rado_thread_id IS NULL LIMIT 5</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-green-400">Approver-Sender</div>
-          <div class="text-gray-400">SELECT id,name,email,deploy_url,rado_thread_id,avatar_email WHERE rado_thread_id IS NOT NULL AND client_sent_at IS NULL</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-green-400">Response Collector</div>
-          <div class="text-gray-400">SELECT id,name FROM firms_v2 WHERE client_thread_id='&lt;threadId&gt;'</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-green-400">Email Finder</div>
-          <div class="text-gray-400">api.py get_no_email + SELECT WHERE status='email_bounced'</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- DB Writes -->
-    <div class="card rounded-xl p-4">
-      <div class="section-title">✏️ DB Writes (firms_v2)</div>
-      <div class="space-y-2">
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-blue-400">Nalewak</div>
-          <div class="text-gray-400">INSERT firms (full record via Sheets webapp) · status progression: analyzed → outreach_drafted</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-blue-400">Mass Importer</div>
-          <div class="text-gray-400">INSERT (status='imported') lub UPDATE (backfill non-protected fields)</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-blue-400">Generator</div>
-          <div class="text-gray-400">UPDATE SET deploy_url, status='url_ok', error_message | na fail: status='url_failed'</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-blue-400">Browser Generator</div>
-          <div class="text-gray-400">UPDATE SET deploy_url, ai_studio_url, status='url_ok'</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-blue-400">URL Checker</div>
-          <div class="text-gray-400">UPDATE SET status ('url_ok'/'url_failed'), last_http_code, last_http_check</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-blue-400">Pipeline Fixer</div>
-          <div class="text-gray-400">UPDATE SET status='url_ok' (gdy HTTP 200 + correct content), last_http_code, last_http_check</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-blue-400">Screenshotter</div>
-          <div class="text-gray-400">UPDATE SET screenshot_path, gif_path, status='screenshot_done'</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-blue-400">QA Verifier</div>
-          <div class="text-gray-400">UPDATE SET status ('qa_approved'/'do_naprawy_*'), error_message</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-blue-400">Mailer-Rado</div>
-          <div class="text-gray-400">UPDATE SET rado_thread_id, rado_sent_at, rado_send_count, status='sent_to_approval'</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-blue-400">Approver-Sender</div>
-          <div class="text-gray-400">UPDATE SET status='sent', client_thread_id, client_sent_at, client_from_email · INSERT daily_sends</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-blue-400">Response Collector</div>
-          <div class="text-gray-400">UPDATE SET status ('delivered'/'skipped'/'email_bounced'), skip_reason</div>
-        </div>
-        <div class="guard-row rounded p-2 text-xs">
-          <div class="font-semibold text-blue-400">Email Finder</div>
-          <div class="text-gray-400">UPDATE SET email, status (email_not_found | url_ok po bounce recovery)</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- External Systems -->
-    <div class="card rounded-xl p-4">
-      <div class="section-title">🌐 External Systems</div>
-      <div class="space-y-2 text-xs">
-        <div class="guard-row rounded p-2">
-          <div class="flex items-center gap-2 mb-1">
-            <span class="tag tag-api">Apify</span>
-            <span class="font-semibold text-white">Google Maps Scraper</span>
-          </div>
-          <div class="text-gray-400">Nalewak → POST run → poll status → GET dataset items. Token: apify_api_...</div>
-        </div>
-        <div class="guard-row rounded p-2">
-          <div class="flex items-center gap-2 mb-1">
-            <span class="tag tag-api">Gemini API</span>
-            <span class="font-semibold text-white">Flash 2.5 + Flash 2.0 + Search</span>
-          </div>
-          <div class="text-gray-400">Nalewak (viability, research, prompts, emails, outreach). Key: AIzaSyCQRxy...</div>
-        </div>
-        <div class="guard-row rounded p-2">
-          <div class="flex items-center gap-2 mb-1">
-            <span class="tag tag-api">Google Sheets</span>
-            <span class="font-semibold text-white">Mail Merge (webapp + gog CLI)</span>
-          </div>
-          <div class="text-gray-400">Nalewak → POST webapp (upsert). Mass Importer → GET cols. Email Finder → gog sheets update col AB. Account: moldbotuser@gmail.com</div>
-        </div>
-        <div class="guard-row rounded p-2">
-          <div class="flex items-center gap-2 mb-1">
-            <span class="tag tag-mail">Gmail</span>
-            <span class="font-semibold text-white">kacper.aima + moldbotuser</span>
-          </div>
-          <div class="text-gray-400">Mailer-Rado → send (moldbotuser → user@aima.marketing). Approver-Sender → send (avatar → client). Response Collector → search + read replies.</div>
-        </div>
-        <div class="guard-row rounded p-2">
-          <div class="flex items-center gap-2 mb-1">
-            <span class="tag tag-api">Vercel CLI</span>
-            <span class="font-semibold text-white">Generator deploys</span>
-          </div>
-          <div class="text-gray-400">npx vercel --prod --token --scope=moldbotusers-projects. Token: vcp_1ne31...</div>
-        </div>
-        <div class="guard-row rounded p-2">
-          <div class="flex items-center gap-2 mb-1">
-            <span class="tag tag-api">AI Studio</span>
-            <span class="font-semibold text-white">Browser Generator (Cloud Run)</span>
-          </div>
-          <div class="text-gray-400">Browser Generator → aistudio.google.com/apps → build → publish → *.run.app URL. Profile: openclaw (zalogowany jako moldbotuser)</div>
-        </div>
-        <div class="guard-row rounded p-2">
-          <div class="flex items-center gap-2 mb-1">
-            <span class="tag">Archive.org</span>
-            <span class="font-semibold text-white">Wayback Machine</span>
-          </div>
-          <div class="text-gray-400">Nalewak → GET /wayback/available?url=&lt;url&gt;&timestamp=&lt;ts&gt;. 3 snapshots: 1m, 6m, 12m ago.</div>
-        </div>
-        <div class="guard-row rounded p-2">
-          <div class="flex items-center gap-2 mb-1">
-            <span class="tag">Telegram</span>
-            <span class="font-semibold text-white">Rado alerts (1014197878)</span>
-          </div>
-          <div class="text-gray-400">Response Collector → alert gdy klient odpowiedział pozytywnie (🔥 Lead!).</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- DB Schema Key Fields -->
-    <div class="card rounded-xl p-4">
-      <div class="section-title">🗃️ DB Schema — firms_v2 (key fields)</div>
-      <div class="text-xs space-y-1 font-mono">
-        <div class="grid grid-cols-3 gap-2 text-gray-500 border-b border-gray-800 pb-1 mb-2">
-          <span>Column</span><span>Type</span><span>Agent</span>
-        </div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">id</span><span class="text-gray-400">INT PK</span><span class="text-gray-500">—</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">name</span><span class="text-gray-400">TEXT</span><span class="text-gray-500">Nalewak/Import</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">email</span><span class="text-gray-400">TEXT</span><span class="text-gray-500">Import/EmailFinder</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">status</span><span class="text-gray-400">TEXT</span><span class="text-gray-500">All agents</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">deploy_url</span><span class="text-gray-400">TEXT</span><span class="text-gray-500">Generator/BrowserGen</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">ai_studio_url</span><span class="text-gray-400">TEXT</span><span class="text-gray-500">BrowserGen</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">mega_prompt</span><span class="text-gray-400">TEXT</span><span class="text-gray-500">Nalewak/Import</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">screenshot_path</span><span class="text-gray-400">TEXT</span><span class="text-gray-500">Screenshotter</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">gif_path</span><span class="text-gray-400">TEXT</span><span class="text-gray-500">Screenshotter</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">rado_thread_id</span><span class="text-gray-400">TEXT</span><span class="text-gray-500">Mailer-Rado</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">client_thread_id</span><span class="text-gray-400">TEXT</span><span class="text-gray-500">Approver-Sender</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">client_sent_at</span><span class="text-gray-400">TEXT</span><span class="text-gray-500">Approver-Sender</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">avatar_email</span><span class="text-gray-400">TEXT</span><span class="text-gray-500">Mailer/Approver</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">last_http_code</span><span class="text-gray-400">INT</span><span class="text-gray-500">URLChecker/Fixer</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">rado_send_count</span><span class="text-gray-400">INT</span><span class="text-gray-500">Mailer-Rado</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">error_message</span><span class="text-gray-400">TEXT</span><span class="text-gray-500">All agents</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">skip_reason</span><span class="text-gray-400">TEXT</span><span class="text-gray-500">Importer/Collector</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">viability_score</span><span class="text-gray-400">INT</span><span class="text-gray-500">Nalewak</span></div>
-        <div class="grid grid-cols-3 gap-2"><span class="text-white">mail_merge_row</span><span class="text-gray-400">INT</span><span class="text-gray-500">Importer</span></div>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-<!-- ═══════════════════════ CRON SCHEDULE ═══════════════════════ -->
-<div id="sec-cron" class="section-panel">
-  <h2 class="text-xl font-bold mb-1 text-white">Cron Schedule</h2>
-  <p class="text-sm text-gray-500 mb-5">Timeline widok — które minuty kto biegnie</p>
-
-  <div class="card rounded-xl p-5 mb-6">
-    <div class="section-title">Minuty w każdej godzinie (offset view)</div>
-    <!-- Minute timeline -->
-    <div class="relative mb-2">
-      <div class="flex text-xs text-gray-600 mb-1">
-        <span class="w-36"></span>
-        <span class="flex-1 flex justify-between">
-          <span>:00</span><span>:10</span><span>:20</span><span>:30</span><span>:40</span><span>:50</span><span>:59</span>
-        </span>
-      </div>
-
-      <div id="cronRows"></div>
-    </div>
-  </div>
-
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-    <!-- Cron cards -->
-    <div class="card rounded-lg p-3">
-      <div class="flex justify-between items-start mb-2">
-        <div class="font-semibold text-sm text-white">🚰 SOP Nalewak</div>
-        <span class="status-pill badge-active">active</span>
-      </div>
-      <div class="font-mono text-xs text-green-400 mb-1">0 */6 * * *</div>
-      <div class="text-xs text-gray-400">Co 6h o :00 · Scrape → Analyze → Pipeline (Steps 1-9)</div>
-    </div>
-    <div class="card rounded-lg p-3">
-      <div class="flex justify-between items-start mb-2">
-        <div class="font-semibold text-sm text-white">📥 Mass Importer</div>
-        <span class="status-pill badge-active">active</span>
-      </div>
-      <div class="font-mono text-xs text-green-400 mb-1">0 */2 * * *</div>
-      <div class="text-xs text-gray-400">Co 2h o :00 · Google Sheets → SQLite DB</div>
-    </div>
-    <div class="card rounded-lg p-3">
-      <div class="flex justify-between items-start mb-2">
-        <div class="font-semibold text-sm text-white">⚙️ Generator</div>
-        <span class="status-pill badge-active">active</span>
-      </div>
-      <div class="font-mono text-xs text-green-400 mb-1">0 */2 * * *</div>
-      <div class="text-xs text-gray-400">Co 2h o :00 · HTML gen + Vercel deploy (1 firma)</div>
-    </div>
-    <div class="card rounded-lg p-3">
-      <div class="flex justify-between items-start mb-2">
-        <div class="font-semibold text-sm text-white">🌐 Browser Generator</div>
-        <span class="status-pill badge-special">active</span>
-      </div>
-      <div class="font-mono text-xs text-purple-400 mb-1">10 */2 * * *</div>
-      <div class="text-xs text-gray-400">Co 2h o :10 · AI Studio browser → Cloud Run (2 firmy)</div>
-    </div>
-    <div class="card rounded-lg p-3">
-      <div class="flex justify-between items-start mb-2">
-        <div class="font-semibold text-sm text-white">🔗 URL Checker</div>
-        <span class="status-pill badge-active">active</span>
-      </div>
-      <div class="font-mono text-xs text-green-400 mb-1">0 * * * *</div>
-      <div class="text-xs text-gray-400">Co 1h o :00 · HTTP check 12 URL-ów</div>
-    </div>
-    <div class="card rounded-lg p-3">
-      <div class="flex justify-between items-start mb-2">
-        <div class="font-semibold text-sm text-white">🔧 Pipeline Fixer</div>
-        <span class="status-pill badge-active">active</span>
-      </div>
-      <div class="font-mono text-xs text-green-400 mb-1">0 */3 * * *</div>
-      <div class="text-xs text-gray-400">Co 3h o :00 · Re-check url_failed</div>
-    </div>
-    <div class="card rounded-lg p-3">
-      <div class="flex justify-between items-start mb-2">
-        <div class="font-semibold text-sm text-white">📸 Screenshotter</div>
-        <span class="status-pill badge-active">active</span>
-      </div>
-      <div class="font-mono text-xs text-green-400 mb-1">30 * * * *</div>
-      <div class="text-xs text-gray-400">Co 1h o :30 · PNG + GIF (5 firm)</div>
-    </div>
-    <div class="card rounded-lg p-3">
-      <div class="flex justify-between items-start mb-2">
-        <div class="font-semibold text-sm text-white">✅ QA Verifier</div>
-        <span class="status-pill badge-active">active</span>
-      </div>
-      <div class="font-mono text-xs text-green-400 mb-1">15 * * * *</div>
-      <div class="text-xs text-gray-400">Co 1h o :15 · Screenshot review (5 firm)</div>
-    </div>
-    <div class="card rounded-lg p-3">
-      <div class="flex justify-between items-start mb-2">
-        <div class="font-semibold text-sm text-white">📧 Mailer-Rado</div>
-        <span class="status-pill badge-active">active</span>
-      </div>
-      <div class="font-mono text-xs text-green-400 mb-1">0,30 * * * *</div>
-      <div class="text-xs text-gray-400">Co 30min o :00/:30 · Approval emails do Rado</div>
-    </div>
-    <div class="card rounded-lg p-3">
-      <div class="flex justify-between items-start mb-2">
-        <div class="font-semibold text-sm text-white">🚀 Approver-Sender</div>
-        <span class="status-pill badge-active">active</span>
-      </div>
-      <div class="font-mono text-xs text-green-400 mb-1">5,35 * * * *</div>
-      <div class="text-xs text-gray-400">Co 30min o :05/:35 · Wysyłka po approval Rado</div>
-    </div>
-    <div class="card rounded-lg p-3">
-      <div class="flex justify-between items-start mb-2">
-        <div class="font-semibold text-sm text-white">📬 Response Collector</div>
-        <span class="status-pill badge-active">active</span>
-      </div>
-      <div class="font-mono text-xs text-green-400 mb-1">50 */2 * * *</div>
-      <div class="text-xs text-gray-400">Co 2h o :50 · Scan Gmail replies/bounces</div>
-    </div>
-    <div class="card rounded-lg p-3">
-      <div class="flex justify-between items-start mb-2">
-        <div class="font-semibold text-sm text-white">🔍 Email Finder</div>
-        <span class="status-pill badge-active">active</span>
-      </div>
-      <div class="font-mono text-xs text-green-400 mb-1">0 */3 * * *</div>
-      <div class="text-xs text-gray-400">Co 3h o :00 · Find brakujące emaile</div>
-    </div>
-    <div class="card rounded-lg p-3">
-      <div class="flex justify-between items-start mb-2">
-        <div class="font-semibold text-sm text-white">🧹 Tab Cleaner</div>
-        <span class="status-pill badge-active">active</span>
-      </div>
-      <div class="font-mono text-xs text-green-400 mb-1">20 */3 * * *</div>
-      <div class="text-xs text-gray-400">Co 3h o :20 · Close stale browser tabs</div>
-    </div>
-    <div class="card rounded-lg p-3">
-      <div class="flex justify-between items-start mb-2">
-        <div class="font-semibold text-sm text-white">🕵️ Reason Auditor</div>
-        <span class="status-pill badge-active">active</span>
-      </div>
-      <div class="font-mono text-xs text-green-400 mb-1">45 */4 * * *</div>
-      <div class="text-xs text-gray-400">Co 4h o :45 · Validate outreach reasons</div>
-    </div>
-    <div class="card rounded-lg p-3 opacity-50">
-      <div class="flex justify-between items-start mb-2">
-        <div class="font-semibold text-sm text-white">🏗️ Architekt</div>
-        <span class="status-pill badge-disabled">disabled</span>
-      </div>
-      <div class="font-mono text-xs text-red-400 mb-1">— disabled —</div>
-      <div class="text-xs text-gray-400">Pipeline health monitor (Opus model)</div>
-    </div>
-    <div class="card rounded-lg p-3 opacity-50">
-      <div class="flex justify-between items-start mb-2">
-        <div class="font-semibold text-sm text-white">🔴 Red Team Auditor</div>
-        <span class="status-pill badge-disabled">disabled</span>
-      </div>
-      <div class="font-mono text-xs text-red-400 mb-1">— disabled —</div>
-      <div class="text-xs text-gray-400">Agent simulation & blind spots</div>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════════════════ GUARD MATRIX ═══════════════════════ -->
-<div id="sec-guards" class="section-panel">
-  <h2 class="text-xl font-bold mb-1 text-white">Guard Matrix</h2>
-  <p class="text-sm text-gray-500 mb-5">Który agent chroni jakie statusy / co blokuje</p>
-
-  <!-- Status protection table -->
-  <div class="card rounded-xl p-4 mb-6 overflow-x-auto">
-    <div class="section-title">Status Protection Matrix</div>
-    <table class="w-full text-xs min-w-[700px]">
-      <thead>
-        <tr class="border-b border-gray-800">
-          <th class="text-left py-2 px-2 text-gray-500 font-normal">Agent</th>
-          <th class="text-center py-2 px-2 text-gray-500 font-normal">Reads</th>
-          <th class="text-center py-2 px-2 text-gray-500 font-normal">Writes to</th>
-          <th class="text-center py-2 px-2 text-gray-500 font-normal">NEVER touches</th>
-          <th class="text-center py-2 px-2 text-gray-500 font-normal">Key guard</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr class="guard-row border-b border-gray-900">
-          <td class="py-2 px-2 font-semibold text-green-300">🚰 Nalewak</td>
-          <td class="py-2 px-2 text-gray-400">firms_v2 (dedup only)</td>
-          <td class="py-2 px-2 text-gray-400">analyzed → outreach_drafted</td>
-          <td class="py-2 px-2 text-red-400">any existing firm</td>
-          <td class="py-2 px-2 text-gray-400">Score ≥ 50, dedup by name+address, single lock</td>
-        </tr>
-        <tr class="guard-row border-b border-gray-900">
-          <td class="py-2 px-2 font-semibold text-green-300">📥 Importer</td>
-          <td class="py-2 px-2 text-gray-400">Sheets (cols B-AB)</td>
-          <td class="py-2 px-2 text-gray-400">imported, backfill</td>
-          <td class="py-2 px-2 text-red-400">screenshot_done, qa_approved, sent_to_approval, approved, sent, url_failed (status)</td>
-          <td class="py-2 px-2 text-gray-400">Protected status list, blocklist pub. inst.</td>
-        </tr>
-        <tr class="guard-row border-b border-gray-900">
-          <td class="py-2 px-2 font-semibold text-green-300">⚙️ Generator</td>
-          <td class="py-2 px-2 text-gray-400">imported, url_failed, do_naprawy*</td>
-          <td class="py-2 px-2 text-gray-400">url_ok, url_failed</td>
-          <td class="py-2 px-2 text-red-400">firms WITH rado_thread_id</td>
-          <td class="py-2 px-2 text-gray-400">Concurrency (status check), deploy_url validation, generic URL block</td>
-        </tr>
-        <tr class="guard-row border-b border-gray-900">
-          <td class="py-2 px-2 font-semibold text-green-300">🔗 URL Checker</td>
-          <td class="py-2 px-2 text-gray-400">deployed, url_failed</td>
-          <td class="py-2 px-2 text-gray-400">url_ok, url_failed</td>
-          <td class="py-2 px-2 text-red-400">url_ok (race condition z Screenshotter)</td>
-          <td class="py-2 px-2 text-gray-400">Generic URL block, 1 retry cold start</td>
-        </tr>
-        <tr class="guard-row border-b border-gray-900">
-          <td class="py-2 px-2 font-semibold text-green-300">🔧 Fixer</td>
-          <td class="py-2 px-2 text-gray-400">url_failed</td>
-          <td class="py-2 px-2 text-gray-400">url_ok (recovery)</td>
-          <td class="py-2 px-2 text-red-400">NIGDY nie deploy</td>
-          <td class="py-2 px-2 text-gray-400">HTTP 200 + content validation before url_ok</td>
-        </tr>
-        <tr class="guard-row border-b border-gray-900">
-          <td class="py-2 px-2 font-semibold text-green-300">📸 Screenshotter</td>
-          <td class="py-2 px-2 text-gray-400">url_ok (brak screenshot)</td>
-          <td class="py-2 px-2 text-gray-400">screenshot_done</td>
-          <td class="py-2 px-2 text-red-400">firms z rado_thread_id</td>
-          <td class="py-2 px-2 text-gray-400">Scroll przed screenshot, MD5 dedup, min 10KB, PIL only</td>
-        </tr>
-        <tr class="guard-row border-b border-gray-900">
-          <td class="py-2 px-2 font-semibold text-green-300">✅ QA</td>
-          <td class="py-2 px-2 text-gray-400">screenshot_done</td>
-          <td class="py-2 px-2 text-gray-400">qa_approved, do_naprawy_*</td>
-          <td class="py-2 px-2 text-red-400">firms z rado_thread_id</td>
-          <td class="py-2 px-2 text-gray-400">NULL guards, IntersectionObserver awareness, MD5 dedup</td>
-        </tr>
-        <tr class="guard-row border-b border-gray-900">
-          <td class="py-2 px-2 font-semibold text-green-300">📧 Mailer-Rado</td>
-          <td class="py-2 px-2 text-gray-400">qa_approved (GIF present)</td>
-          <td class="py-2 px-2 text-gray-400">sent_to_approval</td>
-          <td class="py-2 px-2 text-red-400">firms z rado_thread_id LUB client_sent_at</td>
-          <td class="py-2 px-2 text-gray-400">Gmail dedup (14d), GIF required, deploy_url valid, blocklist, rado_send_count &lt; 2</td>
-        </tr>
-        <tr class="guard-row border-b border-gray-900">
-          <td class="py-2 px-2 font-semibold text-green-300">🚀 Approver</td>
-          <td class="py-2 px-2 text-gray-400">sent_to_approval</td>
-          <td class="py-2 px-2 text-gray-400">sent, do_naprawy_content</td>
-          <td class="py-2 px-2 text-red-400">bez "koty liza masło" FROM Rado</td>
-          <td class="py-2 px-2 text-gray-400">Daily limit 60, avatar verification, signature match, Gmail dedup to client</td>
-        </tr>
-        <tr class="guard-row border-b border-gray-900">
-          <td class="py-2 px-2 font-semibold text-green-300">📬 Response Collector</td>
-          <td class="py-2 px-2 text-gray-400">sent</td>
-          <td class="py-2 px-2 text-gray-400">delivered, skipped, email_bounced</td>
-          <td class="py-2 px-2 text-red-400">status != 'sent' (nie nadpisuje)</td>
-          <td class="py-2 px-2 text-gray-400">Tylko nowe wątki (3+ msgs), klasyfikacja odpowiedzi</td>
-        </tr>
-        <tr class="guard-row border-b border-gray-900">
-          <td class="py-2 px-2 font-semibold text-green-300">🔍 Email Finder</td>
-          <td class="py-2 px-2 text-gray-400">email IS NULL, email_bounced</td>
-          <td class="py-2 px-2 text-gray-400">email, status</td>
-          <td class="py-2 px-2 text-red-400">—</td>
-          <td class="py-2 px-2 text-gray-400">Cross-check email domain vs firma, bounce recovery = url_ok (nie qa_approved)</td>
-        </tr>
-        <tr class="guard-row border-b border-gray-900">
-          <td class="py-2 px-2 font-semibold text-purple-300">🕵️ Reason Auditor</td>
-          <td class="py-2 px-2 text-gray-400">url_ok, screenshot_done, qa_approved</td>
-          <td class="py-2 px-2 text-gray-400">do_naprawy_content, mega_prompt</td>
-          <td class="py-2 px-2 text-red-400">sent_to_approval, sent, delivered, approved</td>
-          <td class="py-2 px-2 text-gray-400">STATUS PROTECTION — nigdy nie rusza zatwierdzonych firm</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <!-- Critical Guards -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    <div class="card rounded-xl p-4">
-      <div class="section-title">🔴 Critical Guards (Red Team Fixes)</div>
-      <ul class="text-xs space-y-2 text-gray-400">
-        <li>
-          <span class="text-red-400 font-semibold">DEPLOY URL GUARD</span> — deploy_url musi być *.vercel.app lub *.run.app. Zaimplementowany w: Importer, Generator, Mailer-Rado, Approver-Sender.
-        </li>
-        <li>
-          <span class="text-red-400 font-semibold">CONCURRENCY GUARD</span> — Generator: READ status → jeśli != expected → SKIP. Zapobiega podwójnemu przetworzeniu tej samej firmy.
-        </li>
-        <li>
-          <span class="text-red-400 font-semibold">SCREENSHOT PATH GUARD</span> — Screenshotter ZAWSZE zapisuje do ~/.openclaw/geowebbuilder/assets/ (nie /tmp/).
-        </li>
-        <li>
-          <span class="text-red-400 font-semibold">ETAP 2 ENFORCEMENT</span> — Mailer-Rado: UPDATE DB po ETAP 1, potem ETAP 2. Nigdy odwrotnie.
-        </li>
-        <li>
-          <span class="text-red-400 font-semibold">STATUS PROTECTION (Reason Auditor)</span> — Nigdy nie rusza sent_to_approval/sent/delivered/approved.
-        </li>
-        <li>
-          <span class="text-red-400 font-semibold">NULL GUARDS (QA)</span> — Sprawdza screenshot_path i address przed przetworzeniem.
-        </li>
-        <li>
-          <span class="text-red-400 font-semibold">EMAIL CROSS-CHECK</span> — Email Finder weryfikuje czy email domain pasuje do firmy (adres!).
-        </li>
-        <li>
-          <span class="text-red-400 font-semibold">AVATAR MISMATCH</span> — Approver-Sender: body "Kacper" → wysyłka z kacper.aima@gmail.com. Mismatch = STOP.
-        </li>
-      </ul>
-    </div>
-
-    <div class="card rounded-xl p-4">
-      <div class="section-title">🚫 Blocklist — Instytucje Publiczne</div>
-      <p class="text-xs text-gray-500 mb-2">Implementacja w: Mass Importer, Mailer-Rado, Approver-Sender</p>
-      <div class="text-xs space-y-1">
-        <div class="text-gray-400 font-semibold mb-1">Email domains (partial match):</div>
-        <div class="flex flex-wrap gap-1">
-          <span class="tag">.gov.pl</span><span class="tag">policja.pl</span><span class="tag">uml.lodz</span><span class="tag">strazmiejska</span><span class="tag">prokuratura</span><span class="tag">sad.gov</span><span class="tag">komornik</span><span class="tag">mops.</span><span class="tag">nfz.gov</span><span class="tag">zus.pl</span><span class="tag">sanepid</span><span class="tag">wojsko.pl</span><span class="tag">pkp.</span>
-        </div>
-        <div class="text-gray-400 font-semibold mt-2 mb-1">Name keywords:</div>
-        <div class="flex flex-wrap gap-1">
-          <span class="tag">straż miejska</span><span class="tag">straż pożarna</span><span class="tag">policja</span><span class="tag">urząd gminy</span><span class="tag">urząd miasta</span><span class="tag">starostwo</span><span class="tag">sąd </span><span class="tag">prokuratura</span><span class="tag">ministerstwo</span><span class="tag">więzienie</span><span class="tag">zakład karny</span><span class="tag">mops</span><span class="tag">inspekcja</span>
-        </div>
-        <div class="text-gray-500 mt-2">→ Automatycznie status='skipped', skip_reason='BLOCKED: instytucja publiczna'</div>
-      </div>
-    </div>
-  </div>
+<!-- ═══ STATS ═══ -->
+<div id="panel-stats" class="panel">
+  <div id="stats-grid"></div>
 </div>
 
 </main>
 
-<footer class="mt-12 border-t border-gray-800 py-4">
-  <div class="max-w-7xl mx-auto px-4 flex items-center justify-between text-xs text-gray-600">
-    <span>GeoWebBuilder Agent Dashboard · <span id="genDate"></span></span>
-    <span>15 agents · 13 active · 2 disabled · Built by Zuzia @ MTACU</span>
-  </div>
-</footer>
-
 <script>
-// Set dates
-const now = new Date();
-document.getElementById('lastUpdate').textContent = now.toLocaleString('pl-PL');
-document.getElementById('genDate').textContent = now.toLocaleDateString('pl-PL');
+// ── DATA ──────────────────────────────────────────────────────────────
+const STATUS_COUNTS = {"sent":122,"skipped":11,"url_ok":11,"do_naprawy_content":9,"url_failed":9,"email_not_found":8,"do_naprawy":6,"delivered":2,"qa_approved":2,"screenshot_done":2,"sent_to_approval":2,"do_naprawy_nazwa":1};
+const DAILY_SENDS = 8;
 
-// Navigation
-function showSection(name) {
-  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('sec-' + name).classList.add('active');
-  event.target.classList.add('active');
-}
-
-// Cron timeline
-const crons = [
-  { name: '🚰 Nalewak', minutes: [0], color: '#22c55e', freq: '6h', model: 'K2.5' },
-  { name: '📥 Importer', minutes: [0], color: '#3b82f6', freq: '2h', model: 'Sonnet' },
-  { name: '⚙️ Generator', minutes: [0], color: '#06b6d4', freq: '2h', model: 'Sonnet' },
-  { name: '🌐 BrowserGen', minutes: [10], color: '#a855f7', freq: '2h', model: 'Sonnet' },
-  { name: '🔗 URL Checker', minutes: [0], color: '#10b981', freq: '1h', model: 'bash' },
-  { name: '🔧 Fixer', minutes: [0], color: '#f59e0b', freq: '3h', model: 'Sonnet' },
-  { name: '📸 Screenshot', minutes: [30], color: '#f97316', freq: '1h', model: 'Sonnet' },
-  { name: '✅ QA', minutes: [15], color: '#84cc16', freq: '1h', model: 'Sonnet' },
-  { name: '📧 Mailer', minutes: [0, 30], color: '#ec4899', freq: '30m', model: 'Sonnet' },
-  { name: '🚀 Approver', minutes: [5, 35], color: '#ef4444', freq: '30m', model: 'Sonnet' },
-  { name: '📬 Collector', minutes: [50], color: '#8b5cf6', freq: '2h', model: 'Sonnet' },
-  { name: '🔍 EmailFinder', minutes: [0], color: '#14b8a6', freq: '3h', model: 'Sonnet' },
-  { name: '🧹 TabCleaner', minutes: [20], color: '#6366f1', freq: '3h', model: 'Sonnet' },
-  { name: '🕵️ ReasonAudit', minutes: [45], color: '#d97706', freq: '4h', model: 'bash' },
+const FIRMS = [
+  {id:513,name:"Kancelaria Adwokata Dawid Gwiazdowski",status:"delivered",email:"biuro@kancelariagwiazdowski.pl",updated:"2026-03-05 16:06"},
+  {id:531,name:"BONCZAR I PARTNERZY",status:"delivered",email:"p.bonczar@bonczar.com.pl",updated:"2026-03-05 16:06"},
+  {id:434,name:"Przychodnia Weterynaryjna NOWOSOLNA",status:"qa_approved",email:"wet@wet-nowosolna.pl",updated:"2026-03-06 17:50"},
+  {id:437,name:"CZENEKA GABINET WETERYNARYJNY",status:"qa_approved",email:"czeneka.wet@gmail.com",updated:"2026-03-06 17:50"},
+  {id:467,name:"Trop. Gabinet weterynaryjny",status:"screenshot_done",email:"quman@o2.pl",updated:"2026-03-06 17:37"},
+  {id:548,name:"Praxis für Physiotherapie Wehner",status:"screenshot_done",email:"absage@physio-praxis-wehner.de",updated:"2026-03-06 17:37"},
+  {id:454,name:"Happy Pet — Anna Włodarczyk",status:"sent_to_approval",email:"anna.wlodarczyk@happy-pet.com.pl",updated:"2026-03-06 16:47"},
+  {id:498,name:"Gabinety Lekarskie",status:"sent_to_approval",email:"poradnienaramowickie@op.pl",updated:"2026-03-06 16:00"},
+  {id:458,name:"Przychodnia Załoga Czworonoga",status:"url_ok",email:"napisz@przychodniazaloga.pl",updated:"2026-03-06 17:49"},
+  {id:441,name:"Gabinet Weterynaryjny MOPS",status:"url_ok",email:"przychodniamops@wp.pl",updated:"2026-03-06 17:34"},
+  {id:525,name:"Fauna Service",status:"url_ok",email:"kontakt@krystian-sieminski.pl",updated:"2026-03-06 16:56"},
+  {id:16,name:"Gabinet stomatologiczny Świerczyński",status:"url_ok",email:"swierczynskitomasz@op.pl",updated:"2026-03-06 16:00"},
+  {id:461,name:"Veterinary cabinet KITA",status:"url_ok",email:"gabinetkita@wp.pl",updated:"2026-03-06 16:00"},
+  {id:479,name:"Hodowla kotów Koc-Pol Cat",status:"url_ok",email:"info@ragdoll.pl",updated:"2026-03-06 16:00"},
+  {id:481,name:"Psia Kość",status:"url_ok",email:"klimczakagata@wp.pl",updated:"2026-03-06 16:00"},
+  {id:488,name:"Salon Inspiracja Medycyna Estetyczna",status:"url_ok",email:"daria.aniolek@buziaczek.pl",updated:"2026-03-06 16:00"},
+  {id:509,name:"Kancelaria Notarialna Jędrej",status:"url_ok",email:"kancelaria@notariuszjedrej.pl",updated:"2026-03-06 16:00"},
+  {id:511,name:"Radtka Katarzyna Doradztwo",status:"url_ok",email:"biuro@radtka.pl",updated:"2026-03-06 16:00"},
+  {id:519,name:"Zwierzętarnia",status:"url_ok",email:"info@zwierzetarnia.pl",updated:"2026-03-06 16:00"}
 ];
 
-const rowsContainer = document.getElementById('cronRows');
-crons.forEach(cron => {
-  const row = document.createElement('div');
-  row.className = 'flex items-center gap-2 mb-1';
-  
-  const label = document.createElement('div');
-  label.className = 'text-xs text-gray-300 w-36 truncate';
-  label.textContent = cron.name;
-  row.appendChild(label);
+const AGENTS = [
+  {icon:"🚰",name:"SOP Nalewak",sched:"0 */6 * * *",freq:"co 6h",status:"active",desc:"Orchestrator pipeline — Apify scrape → mega-prompt → outreach draft"},
+  {icon:"📥",name:"Mass Importer",sched:"0 */2 * * *",freq:"co 2h",status:"active",desc:"Google Sheets Mail Merge → SQLite import firm"},
+  {icon:"⚙️",name:"Generator",sched:"0 */2 * * *",freq:"co 2h",status:"active",desc:"mega_prompt → index.html → deploy Vercel CLI"},
+  {icon:"🔗",name:"URL Checker",sched:"0 * * * *",freq:"co 1h",status:"active",desc:"HTTP check deploy_url → url_ok lub url_failed (bash)"},
+  {icon:"🔧",name:"Pipeline Fixer",sched:"0 */3 * * *",freq:"co 3h",status:"active",desc:"Recovery url_failed firm bez re-deploy"},
+  {icon:"📸",name:"Screenshotter",sched:"30 * * * *",freq:"co 1h :30",status:"active",desc:"PNG screenshot + scrolling GIF dla url_ok firm"},
+  {icon:"✅",name:"QA Verifier",sched:"15 * * * *",freq:"co 1h :15",status:"active",desc:"Sprawdza screenshot — język, nazwa firmy, content, adres"},
+  {icon:"📧",name:"Mailer-Rado",sched:"*/30 * * * *",freq:"co 30 min",status:"active",desc:"Wysyła approval request do Rado (user@aima.marketing)"},
+  {icon:"🚀",name:"Approver-Sender",sched:"5,35 * * * *",freq:"co 30 min :05",status:"active",desc:"Czyta 'koty liza masło' → wysyła maile do klientów"},
+  {icon:"📬",name:"Response Collector",sched:"50 */2 * * *",freq:"co 2h :50",status:"active",desc:"Skanuje Gmail — odpowiedzi klientów, bounce, delivered"},
+  {icon:"🔍",name:"Email Finder",sched:"0 */3 * * *",freq:"co 3h",status:"active",desc:"Znajduje brakujące emaile (stara strona → web search)"},
+  {icon:"🧹",name:"Tab Cleaner",sched:"20 */3 * * *",freq:"co 3h :20",status:"active",desc:"Zamyka stare taby *.run.app, *.vercel.app"},
+  {icon:"🌐",name:"Browser Generator",sched:"0 */2 * * *",freq:"co 2h",status:"special",desc:"Generuje prototypy przez AI Studio → Cloud Run deploy"},
+  {icon:"🕵️",name:"Reason Auditor",sched:"45 */4 * * *",freq:"co 4h :45",status:"active",desc:"Waliduje powód kontaktu — prototyp lepszy niż istniejąca strona?"},
+  {icon:"🏗️",name:"Architekt",sched:"—",freq:"disabled",status:"disabled",desc:"Monitoring pipeline health, bottleneck detection"},
+  {icon:"🔴",name:"Red Team Auditor",sched:"—",freq:"disabled",status:"disabled",desc:"Identyfikuje blind spoty, race conditions, false positives"}
+];
 
-  const track = document.createElement('div');
-  track.className = 'flex-1 relative h-6 rounded';
-  track.style.background = '#1c2128';
-  
-  // Draw minute markers
-  cron.minutes.forEach(min => {
-    const pct = (min / 59) * 100;
-    const marker = document.createElement('div');
-    marker.style.cssText = `position:absolute;left:${pct}%;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;background:${cron.color};border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#000;font-weight:bold;`;
-    marker.title = `:${String(min).padStart(2,'0')}`;
-    marker.textContent = String(min).padStart(2,'0');
-    track.appendChild(marker);
-  });
-  
-  row.appendChild(track);
-  
-  const meta = document.createElement('div');
-  meta.className = 'text-xs text-gray-500 w-16 text-right';
-  meta.textContent = cron.freq;
-  row.appendChild(meta);
-  
-  rowsContainer.appendChild(row);
+// ── TABS ──────────────────────────────────────────────────────────────
+function show(tab, btn) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('panel-'+tab).classList.add('on');
+  btn.classList.add('on');
+}
+
+// ── KANBAN ────────────────────────────────────────────────────────────
+const COLS = [
+  {key:"url_ok",     label:"URL OK",           color:"#1d4ed8", bg:"#1e3a5f33"},
+  {key:"screenshot_done", label:"Screenshot", color:"#7c3aed", bg:"#4c1d9522"},
+  {key:"qa_approved",label:"QA ✓",            color:"#0891b2", bg:"#164e6322"},
+  {key:"sent_to_approval",label:"→ Rado",     color:"#d97706", bg:"#78350f22"},
+  {key:"approved",   label:"Approved",         color:"#16a34a", bg:"#14532d22"},
+  {key:"delivered",  label:"Delivered 🎉",     color:"#22c55e", bg:"#052e1622"}
+];
+
+function truncEmail(e){if(!e)return'—';const[a,d]=e.split('@');return(a.length>8?a.slice(0,6)+'…':a)+'@'+d;}
+function timeAgo(dt){const d=new Date(dt.replace(' ','T'));const m=Math.round((Date.now()-d)/60000);if(m<60)return m+'m ago';if(m<1440)return Math.round(m/60)+'h ago';return Math.round(m/1440)+'d ago';}
+
+const board = document.getElementById('kanban-board');
+COLS.forEach(col=>{
+  const firms = FIRMS.filter(f=>f.status===col.key);
+  const div = document.createElement('div');
+  div.style.minWidth='160px';div.style.maxWidth='180px';
+  div.innerHTML=`<div class="col-head" style="color:${col.color};background:${col.bg};border:1px solid ${col.color}44">${col.label} <span class="opacity-60">(${firms.length})</span></div>`
+    + (firms.length===0?`<div class="text-xs text-gray-600 text-center py-3">empty</div>`
+      :firms.map(f=>`<div class="firm-card">
+        <div class="text-xs font-semibold text-white leading-tight mb-1">${f.name}</div>
+        <div class="text-xs text-gray-500">${truncEmail(f.email)}</div>
+        <div class="text-xs text-gray-600 mt-1">${timeAgo(f.updated)}</div>
+      </div>`).join(''));
+  board.appendChild(div);
 });
+
+// ── AGENTS ────────────────────────────────────────────────────────────
+const agGrid = document.getElementById('agents-grid');
+AGENTS.forEach(a=>{
+  const pillClass = a.status==='active'?'pill-ok':a.status==='special'?'pill-spe':'pill-dis';
+  const schedColor = a.status==='disabled'?'text-red-400':a.status==='special'?'text-purple-400':'text-green-400';
+  agGrid.innerHTML+=`<div class="card p-3">
+    <div class="flex items-start justify-between gap-2 mb-1">
+      <div class="flex items-center gap-2 flex-1 min-w-0">
+        <span class="text-lg flex-shrink-0">${a.icon}</span>
+        <div class="min-w-0">
+          <div class="font-semibold text-white text-sm truncate">${a.name}</div>
+          <span class="pill ${pillClass}">${a.status}</span>
+        </div>
+      </div>
+      <div class="text-right flex-shrink-0">
+        <div class="font-mono text-xs ${schedColor}">${a.sched}</div>
+        <div class="text-xs text-gray-600">${a.freq}</div>
+      </div>
+    </div>
+    <p class="text-xs text-gray-400 mt-2 leading-relaxed">${a.desc}</p>
+  </div>`;
+});
+
+// ── STATS ─────────────────────────────────────────────────────────────
+const total = Object.values(STATUS_COUNTS).reduce((a,b)=>a+b,0);
+const sent = STATUS_COUNTS['sent']||0;
+const delivered = STATUS_COUNTS['delivered']||0;
+const inReview = (STATUS_COUNTS['qa_approved']||0)+(STATUS_COUNTS['sent_to_approval']||0)+(STATUS_COUNTS['screenshot_done']||0);
+const needFix = (STATUS_COUNTS['do_naprawy']||0)+(STATUS_COUNTS['do_naprawy_content']||0)+(STATUS_COUNTS['do_naprawy_nazwa']||0)+(STATUS_COUNTS['url_failed']||0);
+const urlOk = STATUS_COUNTS['url_ok']||0;
+
+const sGrid = document.getElementById('stats-grid');
+sGrid.innerHTML=`
+<div class="grid grid-cols-2 gap-3 mb-4 sm:grid-cols-4">
+  <div class="card p-4 text-center">
+    <div class="stat-num text-white">${total}</div>
+    <div class="text-xs text-gray-500 mt-1">Total Firms</div>
+  </div>
+  <div class="card p-4 text-center">
+    <div class="stat-num text-green-400">${sent+delivered}</div>
+    <div class="text-xs text-gray-500 mt-1">Sent + Delivered</div>
+  </div>
+  <div class="card p-4 text-center">
+    <div class="stat-num text-yellow-400">${inReview}</div>
+    <div class="text-xs text-gray-500 mt-1">In Review</div>
+  </div>
+  <div class="card p-4 text-center">
+    <div class="stat-num text-red-400">${needFix}</div>
+    <div class="text-xs text-gray-500 mt-1">Need Fix</div>
+  </div>
+</div>
+
+<div class="card p-4 mb-4 flex items-center gap-4">
+  <div class="text-3xl">📮</div>
+  <div>
+    <div class="text-xs text-gray-500 uppercase tracking-wide font-semibold">Daily Sends Today</div>
+    <div class="stat-num text-blue-400">${DAILY_SENDS}</div>
+    <div class="text-xs text-gray-600">limit 60/day</div>
+  </div>
+  <div class="ml-auto">
+    <div class="w-32 bg-gray-800 rounded-full h-3">
+      <div class="h-3 rounded-full bg-blue-500" style="width:${Math.round(DAILY_SENDS/60*100)}%"></div>
+    </div>
+    <div class="text-xs text-gray-600 text-right mt-1">${Math.round(DAILY_SENDS/60*100)}% of limit</div>
+  </div>
+</div>
+
+<div class="card p-4">
+  <div class="text-sm font-semibold text-white mb-3">Pipeline Throughput</div>
+  ${[
+    {label:'url_ok — Ready',val:STATUS_COUNTS['url_ok']||0,color:'bg-blue-500',total:total},
+    {label:'screenshot_done',val:STATUS_COUNTS['screenshot_done']||0,color:'bg-purple-500',total:total},
+    {label:'qa_approved',val:STATUS_COUNTS['qa_approved']||0,color:'bg-cyan-500',total:total},
+    {label:'sent_to_approval',val:STATUS_COUNTS['sent_to_approval']||0,color:'bg-amber-500',total:total},
+    {label:'sent',val:STATUS_COUNTS['sent']||0,color:'bg-green-500',total:total},
+    {label:'delivered',val:STATUS_COUNTS['delivered']||0,color:'bg-emerald-400',total:total},
+    {label:'skipped',val:STATUS_COUNTS['skipped']||0,color:'bg-gray-500',total:total},
+    {label:'url_failed',val:STATUS_COUNTS['url_failed']||0,color:'bg-red-500',total:total},
+    {label:'do_naprawy (all)',val:(STATUS_COUNTS['do_naprawy']||0)+(STATUS_COUNTS['do_naprawy_content']||0)+(STATUS_COUNTS['do_naprawy_nazwa']||0),color:'bg-orange-500',total:total},
+    {label:'email_not_found',val:STATUS_COUNTS['email_not_found']||0,color:'bg-rose-700',total:total},
+  ].map(r=>`<div class="flex items-center gap-2 mb-2">
+    <div class="text-xs text-gray-400 w-40 truncate">${r.label}</div>
+    <div class="flex-1 bg-gray-800 rounded h-2">
+      <div class="${r.color} h-2 rounded" style="width:${Math.max(2,Math.round(r.val/r.total*100))}%"></div>
+    </div>
+    <div class="text-xs font-mono text-white w-6 text-right">${r.val}</div>
+  </div>`).join('')}
+</div>`;
 </script>
 </body>
 </html>
