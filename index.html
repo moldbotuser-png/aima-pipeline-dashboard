@@ -2,237 +2,659 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GeoWebBuilder — Pipeline Dashboard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pipeline Dashboard — Aima</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
-body{background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif}
-.card{background:#161b22;border:1px solid #30363d;border-radius:8px}
-.tab-btn{padding:6px 14px;border-radius:6px;font-size:.8rem;font-weight:600;cursor:pointer;background:#161b22;border:1px solid #30363d;color:#8b949e;transition:all .15s}
-.tab-btn.on{background:#21262d;border-color:#22c55e;color:#4ade80}
-.panel{display:none}.panel.on{display:block}
-.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.65rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
-.pill-ok{background:#1a4731;color:#4ade80}
-.pill-dis{background:#3b0d0d;color:#fca5a5}
-.pill-spe{background:#2e1065;color:#c4b5fd}
-.firm-card{background:#1c2128;border:1px solid #30363d;border-radius:6px;padding:8px 10px;margin-bottom:6px}
-.col-head{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:4px;margin-bottom:8px;text-align:center}
-.stat-num{font-size:2.2rem;font-weight:800;line-height:1}
-::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#0d1117}::-webkit-scrollbar-thumb{background:#30363d;border-radius:2px}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d1117; color: #e6edf3; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+  
+  /* Header */
+  .header { background: #161b22; border-bottom: 1px solid #30363d; padding: 14px 20px; position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .header-logo { display: flex; align-items: center; gap: 10px; }
+  .header-logo h1 { font-size: 1rem; font-weight: 700; color: #fff; }
+  .header-logo .sub { font-size: .75rem; color: #6e7681; }
+  .refresh-badge { font-size: .7rem; color: #6e7681; background: #21262d; border: 1px solid #30363d; border-radius: 6px; padding: 4px 10px; cursor: pointer; transition: all .15s; }
+  .refresh-badge:hover { border-color: #58a6ff; color: #58a6ff; }
+  .countdown { font-variant-numeric: tabular-nums; }
+
+  /* Nav tabs */
+  .tabs { display: flex; gap: 6px; padding: 12px 20px; border-bottom: 1px solid #21262d; overflow-x: auto; }
+  .tab-btn { padding: 6px 16px; border-radius: 6px; font-size: .8rem; font-weight: 600; cursor: pointer; background: transparent; border: 1px solid transparent; color: #6e7681; transition: all .15s; white-space: nowrap; }
+  .tab-btn:hover { color: #e6edf3; background: #21262d; }
+  .tab-btn.active { background: #21262d; border-color: #30363d; color: #e6edf3; }
+  .tab-btn.active.green { border-color: #238636; color: #3fb950; }
+  .tab-btn.active.orange { border-color: #d1242f66; color: #f97316; }
+  .tab-btn.active.blue { border-color: #1f6feb; color: #58a6ff; }
+
+  /* Panel */
+  .panel { display: none; padding: 20px; max-width: 1200px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* Stats row */
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .stat-card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 16px; text-align: center; }
+  .stat-num { font-size: 2rem; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+  .stat-label { font-size: .7rem; color: #6e7681; text-transform: uppercase; letter-spacing: .05em; }
+
+  /* Section headings */
+  .section-title { font-size: .85rem; font-weight: 700; color: #8b949e; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .section-title span { background: #21262d; border: 1px solid #30363d; border-radius: 4px; padding: 1px 8px; font-size: .7rem; color: #58a6ff; }
+
+  /* Cohort table */
+  .cohort-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid #30363d; }
+  table.cohort { width: 100%; border-collapse: collapse; font-size: .8rem; min-width: 700px; }
+  table.cohort thead th { background: #161b22; color: #6e7681; padding: 10px 12px; text-align: center; font-weight: 600; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid #30363d; white-space: nowrap; }
+  table.cohort thead th:first-child { text-align: left; }
+  table.cohort tbody tr { border-bottom: 1px solid #21262d; }
+  table.cohort tbody tr:last-child { border-bottom: none; }
+  table.cohort tbody tr:hover { background: #161b2244; }
+  .cohort-day { padding: 10px 12px; font-weight: 600; color: #8b949e; white-space: nowrap; font-size: .8rem; }
+  .cohort-cell { padding: 8px 10px; text-align: center; }
+  .cn { display: block; font-weight: 700; color: #e6edf3; font-size: .85rem; }
+  .cn.imp { color: #58a6ff; font-size: 1rem; }
+  .cp { display: block; font-size: .65rem; font-weight: 600; margin-top: 1px; }
+  
+  /* Funnel arrows in header */
+  th.arrow-col { color: #30363d !important; font-size: 1rem !important; }
+
+  /* Firm cards */
+  .firm-card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; transition: border-color .15s; }
+  .firm-card:hover { border-color: #58a6ff44; }
+  .firm-avatar { width: 38px; height: 38px; border-radius: 8px; background: linear-gradient(135deg, #1f6feb, #388bfd); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; color: #fff; flex-shrink: 0; }
+  .firm-info { flex: 1; min-width: 0; }
+  .firm-name { font-weight: 600; font-size: .88rem; color: #e6edf3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .firm-meta { font-size: .72rem; color: #6e7681; margin-top: 2px; }
+  .score { color: #d29922; }
+  .firm-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .status-pill { font-size: .65rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+  .view-btn { background: #21262d; border: 1px solid #30363d; color: #58a6ff; text-decoration: none; font-size: .75rem; font-weight: 600; padding: 5px 12px; border-radius: 6px; transition: all .15s; white-space: nowrap; }
+  .view-btn:hover { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+
+  /* Sent today */
+  .sent-row { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .sent-time { font-size: .9rem; font-weight: 700; color: #3fb950; font-variant-numeric: tabular-nums; flex-shrink: 0; width: 42px; }
+  .sent-info { flex: 1; min-width: 0; }
+  .sent-name { font-weight: 600; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sent-email { font-size: .72rem; color: #6e7681; margin-top: 1px; }
+  .sent-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .avatar-tag { font-size: .65rem; background: #21262d; border: 1px solid #30363d; color: #8b949e; padding: 2px 8px; border-radius: 4px; }
+  .view-btn-sm { background: #21262d; border: 1px solid #30363d; color: #58a6ff; text-decoration: none; font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; transition: all .15s; }
+  .view-btn-sm:hover { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+
+  /* Empty */
+  .empty-state { text-align: center; color: #6e7681; font-size: .85rem; padding: 32px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; }
+
+  /* Footer */
+  .footer { text-align: center; color: #6e7681; font-size: .7rem; padding: 20px; }
+
+  /* Mobile responsive */
+  @media (max-width: 600px) {
+    .header { padding: 10px 14px; }
+    .panel { padding: 14px; }
+    .firm-right { flex-direction: column; align-items: flex-end; gap: 4px; }
+    .stats-row { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-num { font-size: 1.5rem; }
+  }
 </style>
 </head>
-<body class="min-h-screen">
+<body>
 
-<header class="sticky top-0 z-50 border-b border-gray-800" style="background:#0d1117">
-  <div class="px-4 py-3 flex items-center justify-between flex-wrap gap-2">
-    <div class="flex items-center gap-2">
-      <span class="text-xl">🌍</span>
-      <div>
-        <div class="font-bold text-white text-sm">GeoWebBuilder</div>
-        <div class="text-xs text-gray-500">Pipeline · 2026-03-06</div>
-      </div>
-    </div>
-    <div class="flex gap-2">
-      <button class="tab-btn on" onclick="show('kanban',this)">📋 Kanban</button>
-      <button class="tab-btn" onclick="show('agents',this)">🤖 Agents</button>
-      <button class="tab-btn" onclick="show('stats',this)">📊 Stats</button>
+<!-- Header -->
+<div class="header">
+  <div class="header-logo">
+    <span style="font-size:1.4rem">🌍</span>
+    <div>
+      <h1>GeoWebBuilder · Pipeline</h1>
+      <div class="sub">Dane z: 2026-03-21 09:15:44</div>
     </div>
   </div>
-</header>
-
-<main class="px-3 py-4 max-w-5xl mx-auto">
-
-<!-- ═══ KANBAN ═══ -->
-<div id="panel-kanban" class="panel on">
-  <p class="text-xs text-gray-500 mb-4">Pipeline firms — aktywne etapy</p>
-  <div class="overflow-x-auto pb-2">
-    <div id="kanban-board" class="flex gap-3 min-w-max"></div>
+  <div class="refresh-badge" onclick="location.reload()">
+    🔄 Odśwież · <span id="countdown" class="countdown">5:00</span>
   </div>
 </div>
 
-<!-- ═══ AGENTS ═══ -->
-<div id="panel-agents" class="panel">
-  <p class="text-xs text-gray-500 mb-4">Agenci pipeline — schedule i status</p>
-  <div id="agents-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn active green" onclick="showTab('cohort',this)">📊 Cohort Funnel</button>
+  <button class="tab-btn orange" onclick="showTab('approvals',this)">🔔 Do Approve <span style="background:#f9731622;color:#f97316;border:1px solid #f9731644;border-radius:4px;padding:0 5px;font-size:.7rem;margin-left:4px">22</span></button>
+  <button class="tab-btn blue" onclick="showTab('sent',this)">📨 Dziś wysłane <span style="background:#3b82f622;color:#3b82f6;border:1px solid #3b82f644;border-radius:4px;padding:0 5px;font-size:.7rem;margin-left:4px">4</span></button>
 </div>
 
-<!-- ═══ STATS ═══ -->
-<div id="panel-stats" class="panel">
-  <div id="stats-grid"></div>
+<!-- Panel: Cohort Funnel -->
+<div id="panel-cohort" class="panel active">
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" style="color:#58a6ff">1888</div>
+      <div class="stat-label">Wszystkie</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:#6e7681">594</div>
+      <div class="stat-label">Backlog</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:#3fb950">543</div>
+      <div class="stat-label">Wysłane</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:#a5d6ff">104</div>
+      <div class="stat-label">Delivered</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:#d29922">24</div>
+      <div class="stat-label">Odpowiedzi</div>
+    </div>
+  </div>
+
+  <div class="section-title">Cohort Flow — ostatnie 14 dni <span>% = konwersja z poprzedniego kroku</span></div>
+  <div class="cohort-wrap">
+    <table class="cohort">
+      <thead>
+        <tr>
+          <th>Dzień</th>
+          <th>Import</th>
+          <th class="arrow-col">›</th>
+          <th>URL OK</th>
+          <th class="arrow-col">›</th>
+          <th>Screenshot</th>
+          <th class="arrow-col">›</th>
+          <th>QA ✓</th>
+          <th class="arrow-col">›</th>
+          <th>→ Rado</th>
+          <th class="arrow-col">›</th>
+          <th>→ Klient</th>
+          <th class="arrow-col">›</th>
+          <th>Delivered</th>
+          <th class="arrow-col">›</th>
+          <th>Reply</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td class="cohort-day">Mar 20</td>
+          <td class="cohort-cell"><span class="cn imp">12</span></td>
+          <td class="cohort-cell"><span class="cn">5</span><span class="cp" style="color:#eab308">42%</span></td>
+          <td class="cohort-cell"><span class="cn">5</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">0</span><span class="cp" style="color:#ef4444">0%</span></td>
+          <td class="cohort-cell"><span class="cn">—</span></td>
+          <td class="cohort-cell"><span class="cn">—</span></td>
+          <td class="cohort-cell"><span class="cn">—</span></td>
+          <td class="cohort-cell"><span class="cn">—</span></td>
+        </tr>
+        <tr>
+          <td class="cohort-day">Mar 19</td>
+          <td class="cohort-cell"><span class="cn imp">17</span></td>
+          <td class="cohort-cell"><span class="cn">10</span><span class="cp" style="color:#eab308">59%</span></td>
+          <td class="cohort-cell"><span class="cn">9</span><span class="cp" style="color:#22c55e">90%</span></td>
+          <td class="cohort-cell"><span class="cn">1</span><span class="cp" style="color:#ef4444">11%</span></td>
+          <td class="cohort-cell"><span class="cn">1</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">0</span><span class="cp" style="color:#ef4444">0%</span></td>
+          <td class="cohort-cell"><span class="cn">—</span></td>
+          <td class="cohort-cell"><span class="cn">—</span></td>
+        </tr>
+        <tr>
+          <td class="cohort-day">Mar 18</td>
+          <td class="cohort-cell"><span class="cn imp">14</span></td>
+          <td class="cohort-cell"><span class="cn">4</span><span class="cp" style="color:#ef4444">29%</span></td>
+          <td class="cohort-cell"><span class="cn">4</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">1</span><span class="cp" style="color:#ef4444">25%</span></td>
+          <td class="cohort-cell"><span class="cn">0</span><span class="cp" style="color:#ef4444">0%</span></td>
+          <td class="cohort-cell"><span class="cn">—</span></td>
+          <td class="cohort-cell"><span class="cn">—</span></td>
+          <td class="cohort-cell"><span class="cn">—</span></td>
+        </tr>
+        <tr>
+          <td class="cohort-day">Mar 17</td>
+          <td class="cohort-cell"><span class="cn imp">16</span></td>
+          <td class="cohort-cell"><span class="cn">3</span><span class="cp" style="color:#ef4444">19%</span></td>
+          <td class="cohort-cell"><span class="cn">3</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">3</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">2</span><span class="cp" style="color:#eab308">67%</span></td>
+          <td class="cohort-cell"><span class="cn">2</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">0</span><span class="cp" style="color:#ef4444">0%</span></td>
+          <td class="cohort-cell"><span class="cn">—</span></td>
+        </tr>
+        <tr>
+          <td class="cohort-day">Mar 16</td>
+          <td class="cohort-cell"><span class="cn imp">133</span></td>
+          <td class="cohort-cell"><span class="cn">8</span><span class="cp" style="color:#ef4444">6%</span></td>
+          <td class="cohort-cell"><span class="cn">7</span><span class="cp" style="color:#22c55e">88%</span></td>
+          <td class="cohort-cell"><span class="cn">6</span><span class="cp" style="color:#22c55e">86%</span></td>
+          <td class="cohort-cell"><span class="cn">5</span><span class="cp" style="color:#22c55e">83%</span></td>
+          <td class="cohort-cell"><span class="cn">5</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">0</span><span class="cp" style="color:#ef4444">0%</span></td>
+          <td class="cohort-cell"><span class="cn">—</span></td>
+        </tr>
+        <tr>
+          <td class="cohort-day">Mar 15</td>
+          <td class="cohort-cell"><span class="cn imp">14</span></td>
+          <td class="cohort-cell"><span class="cn">6</span><span class="cp" style="color:#eab308">43%</span></td>
+          <td class="cohort-cell"><span class="cn">6</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">6</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">6</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">6</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">1</span><span class="cp" style="color:#ef4444">17%</span></td>
+          <td class="cohort-cell"><span class="cn">1</span><span class="cp" style="color:#22c55e">100%</span></td>
+        </tr>
+        <tr>
+          <td class="cohort-day">Mar 14</td>
+          <td class="cohort-cell"><span class="cn imp">26</span></td>
+          <td class="cohort-cell"><span class="cn">14</span><span class="cp" style="color:#eab308">54%</span></td>
+          <td class="cohort-cell"><span class="cn">14</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">11</span><span class="cp" style="color:#22c55e">79%</span></td>
+          <td class="cohort-cell"><span class="cn">11</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">11</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">0</span><span class="cp" style="color:#ef4444">0%</span></td>
+          <td class="cohort-cell"><span class="cn">—</span></td>
+        </tr>
+        <tr>
+          <td class="cohort-day">Mar 13</td>
+          <td class="cohort-cell"><span class="cn imp">88</span></td>
+          <td class="cohort-cell"><span class="cn">29</span><span class="cp" style="color:#ef4444">33%</span></td>
+          <td class="cohort-cell"><span class="cn">28</span><span class="cp" style="color:#22c55e">97%</span></td>
+          <td class="cohort-cell"><span class="cn">27</span><span class="cp" style="color:#22c55e">96%</span></td>
+          <td class="cohort-cell"><span class="cn">26</span><span class="cp" style="color:#22c55e">96%</span></td>
+          <td class="cohort-cell"><span class="cn">25</span><span class="cp" style="color:#22c55e">96%</span></td>
+          <td class="cohort-cell"><span class="cn">2</span><span class="cp" style="color:#ef4444">8%</span></td>
+          <td class="cohort-cell"><span class="cn">2</span><span class="cp" style="color:#22c55e">100%</span></td>
+        </tr>
+        <tr>
+          <td class="cohort-day">Mar 12</td>
+          <td class="cohort-cell"><span class="cn imp">83</span></td>
+          <td class="cohort-cell"><span class="cn">42</span><span class="cp" style="color:#eab308">51%</span></td>
+          <td class="cohort-cell"><span class="cn">41</span><span class="cp" style="color:#22c55e">98%</span></td>
+          <td class="cohort-cell"><span class="cn">37</span><span class="cp" style="color:#22c55e">90%</span></td>
+          <td class="cohort-cell"><span class="cn">34</span><span class="cp" style="color:#22c55e">92%</span></td>
+          <td class="cohort-cell"><span class="cn">33</span><span class="cp" style="color:#22c55e">97%</span></td>
+          <td class="cohort-cell"><span class="cn">1</span><span class="cp" style="color:#ef4444">3%</span></td>
+          <td class="cohort-cell"><span class="cn">1</span><span class="cp" style="color:#22c55e">100%</span></td>
+        </tr>
+        <tr>
+          <td class="cohort-day">Mar 11</td>
+          <td class="cohort-cell"><span class="cn imp">109</span></td>
+          <td class="cohort-cell"><span class="cn">36</span><span class="cp" style="color:#ef4444">33%</span></td>
+          <td class="cohort-cell"><span class="cn">36</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">34</span><span class="cp" style="color:#22c55e">94%</span></td>
+          <td class="cohort-cell"><span class="cn">34</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">33</span><span class="cp" style="color:#22c55e">97%</span></td>
+          <td class="cohort-cell"><span class="cn">2</span><span class="cp" style="color:#ef4444">6%</span></td>
+          <td class="cohort-cell"><span class="cn">2</span><span class="cp" style="color:#22c55e">100%</span></td>
+        </tr>
+        <tr>
+          <td class="cohort-day">Mar 10</td>
+          <td class="cohort-cell"><span class="cn imp">245</span></td>
+          <td class="cohort-cell"><span class="cn">104</span><span class="cp" style="color:#eab308">42%</span></td>
+          <td class="cohort-cell"><span class="cn">100</span><span class="cp" style="color:#22c55e">96%</span></td>
+          <td class="cohort-cell"><span class="cn">95</span><span class="cp" style="color:#22c55e">95%</span></td>
+          <td class="cohort-cell"><span class="cn">88</span><span class="cp" style="color:#22c55e">93%</span></td>
+          <td class="cohort-cell"><span class="cn">87</span><span class="cp" style="color:#22c55e">99%</span></td>
+          <td class="cohort-cell"><span class="cn">6</span><span class="cp" style="color:#ef4444">7%</span></td>
+          <td class="cohort-cell"><span class="cn">4</span><span class="cp" style="color:#eab308">67%</span></td>
+        </tr>
+        <tr>
+          <td class="cohort-day">Mar 9</td>
+          <td class="cohort-cell"><span class="cn imp">177</span></td>
+          <td class="cohort-cell"><span class="cn">98</span><span class="cp" style="color:#eab308">55%</span></td>
+          <td class="cohort-cell"><span class="cn">88</span><span class="cp" style="color:#22c55e">90%</span></td>
+          <td class="cohort-cell"><span class="cn">82</span><span class="cp" style="color:#22c55e">93%</span></td>
+          <td class="cohort-cell"><span class="cn">77</span><span class="cp" style="color:#22c55e">94%</span></td>
+          <td class="cohort-cell"><span class="cn">77</span><span class="cp" style="color:#22c55e">100%</span></td>
+          <td class="cohort-cell"><span class="cn">10</span><span class="cp" style="color:#ef4444">13%</span></td>
+          <td class="cohort-cell"><span class="cn">3</span><span class="cp" style="color:#ef4444">30%</span></td>
+        </tr>
+        <tr>
+          <td class="cohort-day">Mar 8</td>
+          <td class="cohort-cell"><span class="cn imp">181</span></td>
+          <td class="cohort-cell"><span class="cn">75</span><span class="cp" style="color:#eab308">41%</span></td>
+          <td class="cohort-cell"><span class="cn">42</span><span class="cp" style="color:#eab308">56%</span></td>
+          <td class="cohort-cell"><span class="cn">37</span><span class="cp" style="color:#22c55e">88%</span></td>
+          <td class="cohort-cell"><span class="cn">35</span><span class="cp" style="color:#22c55e">95%</span></td>
+          <td class="cohort-cell"><span class="cn">28</span><span class="cp" style="color:#22c55e">80%</span></td>
+          <td class="cohort-cell"><span class="cn">5</span><span class="cp" style="color:#ef4444">18%</span></td>
+          <td class="cohort-cell"><span class="cn">1</span><span class="cp" style="color:#ef4444">20%</span></td>
+        </tr>
+        <tr>
+          <td class="cohort-day">Mar 7</td>
+          <td class="cohort-cell"><span class="cn imp">253</span></td>
+          <td class="cohort-cell"><span class="cn">88</span><span class="cp" style="color:#ef4444">35%</span></td>
+          <td class="cohort-cell"><span class="cn">79</span><span class="cp" style="color:#22c55e">90%</span></td>
+          <td class="cohort-cell"><span class="cn">77</span><span class="cp" style="color:#22c55e">97%</span></td>
+          <td class="cohort-cell"><span class="cn">74</span><span class="cp" style="color:#22c55e">96%</span></td>
+          <td class="cohort-cell"><span class="cn">73</span><span class="cp" style="color:#22c55e">99%</span></td>
+          <td class="cohort-cell"><span class="cn">47</span><span class="cp" style="color:#eab308">64%</span></td>
+          <td class="cohort-cell"><span class="cn">1</span><span class="cp" style="color:#ef4444">2%</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </div>
 
-</main>
+<!-- Panel: Approvals -->
+<div id="panel-approvals" class="panel">
+  <div class="section-title">Do zatwierdzenia przez Rado <span>22 firm</span></div>
+  
+        <div class="firm-card">
+          <div class="firm-avatar">K</div>
+          <div class="firm-info">
+            <div class="firm-name">Kancelaria Usług Księgowych HEJNE - Biuro Rachunkowe Księgowość Gdańsk</div>
+            <div class="firm-meta">📊 Biuro rachunkowe <span class="score">⭐ 6</span></div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#f9731622;color:#f97316;border-color:#f9731644">🔔 Czeka na Rado</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/kancelaria-usug-ksiegowych-hejne-biuro-rachunkowe-ksieg-1128" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">I</div>
+          <div class="firm-info">
+            <div class="firm-name">Isoplus Polska. Systemy rur preizolowanych</div>
+            <div class="firm-meta">🔧 Hydraulik <span class="score">⭐ 6</span></div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#f9731622;color:#f97316;border-color:#f9731644">🔔 Czeka na Rado</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/isoplus-polska-systemy-rur-preizolowanyc-1175-1175" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">T</div>
+          <div class="firm-info">
+            <div class="firm-name">Tumielewicz Krzysztof</div>
+            <div class="firm-meta">⚖️ Adwokat <span class="score">⭐ 7</span></div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#f9731622;color:#f97316;border-color:#f9731644">🔔 Czeka na Rado</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/tumielewicz-krzysztof-1544" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">R</div>
+          <div class="firm-info">
+            <div class="firm-name">Restauracja Palatum</div>
+            <div class="firm-meta">🍽️ Restauracja <span class="score">⭐ 7</span></div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#f9731622;color:#f97316;border-color:#f9731644">🔔 Czeka na Rado</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/restauracja-palatum-2227-2227" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">S</div>
+          <div class="firm-info">
+            <div class="firm-name">Salon fryzjerski Kinga Kwaśny</div>
+            <div class="firm-meta">✂️ Fryzjer </div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#f9731622;color:#f97316;border-color:#f9731644">🔔 Czeka na Rado</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/salon-fryzjerski-kinga-kwasny-1970-1970" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">N</div>
+          <div class="firm-info">
+            <div class="firm-name">Nejka Kuchnia Domowa & Catering</div>
+            <div class="firm-meta">🍽️ Restauracja </div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#f9731622;color:#f97316;border-color:#f9731644">🔔 Czeka na Rado</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/nejka-kuchnia-domowa-catering-1838-1838" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">A</div>
+          <div class="firm-info">
+            <div class="firm-name">Adwokat i Mediator sądowy Agnieszka Juchno-Marcjan</div>
+            <div class="firm-meta">📜 Notariusz </div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">✅ QA OK</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/adwokat-i-mediator-sadowy-agnieszka-juchno-marcjan-1539" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">I</div>
+          <div class="firm-info">
+            <div class="firm-name">IPS-DENT - PIOTR SZUMIŁOWICZ</div>
+            <div class="firm-meta">📊 Biuro rachunkowe </div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">✅ QA OK</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/ips-dent-piotr-szumiowicz-1529" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">I</div>
+          <div class="firm-info">
+            <div class="firm-name">INSTALATOR - Sklep AGD RTV Instalacje Gazowe i Wodne Katowice Piotrowice</div>
+            <div class="firm-meta">🔧 Hydraulik </div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">✅ QA OK</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/instalator-sklep-agd-rtv-instalacje-gazowe-i-wodne-kato-2222-2222" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">D</div>
+          <div class="firm-info">
+            <div class="firm-name">Dagata Podolog</div>
+            <div class="firm-meta">🦶 Podologia </div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">✅ QA OK</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/dagata-podolog-2194-2194" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">K</div>
+          <div class="firm-info">
+            <div class="firm-name">Kancelaria Notarialna Katarzyna Mikołajczyk - Mateja Ewa Środecka S.C.</div>
+            <div class="firm-meta">📜 Notariusz </div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">✅ QA OK</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/kancelaria-notarialna-katarzyna-mikolajc-1700-1700" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">B</div>
+          <div class="firm-info">
+            <div class="firm-name">BUD-INSTAL ANDRZEJ PRZYBYLSKI</div>
+            <div class="firm-meta">🔧 Hydraulik </div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">✅ QA OK</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/bud-instal-andrzej-przybylski-1562" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">P</div>
+          <div class="firm-info">
+            <div class="firm-name">Przychodnia 01</div>
+            <div class="firm-meta">🏥 przychodnia </div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">✅ QA OK</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/przychodnia-01-514" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">V</div>
+          <div class="firm-info">
+            <div class="firm-name">Veterinary Clinic "Niwet" S.C.</div>
+            <div class="firm-meta">🐾 Weterynarz <span class="score">⭐ 5</span></div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">✅ QA OK</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/veterinary-clinic-niwet-s-c-465" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">P</div>
+          <div class="firm-info">
+            <div class="firm-name">Pet's Pro</div>
+            <div class="firm-meta">🐾 Weterynarz <span class="score">⭐ 7</span></div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">✅ QA OK</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/pet-s-pro-237-237" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">B</div>
+          <div class="firm-info">
+            <div class="firm-name">Bar przy Porcie</div>
+            <div class="firm-meta">🍽️ Restauracja <span class="score">⭐ 5</span></div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">✅ QA OK</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/bar-przy-porcie-1077-1077" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">G</div>
+          <div class="firm-info">
+            <div class="firm-name">Gabinet stomatologiczny lek. stom. Elżbieta Drozd-Pietras</div>
+            <div class="firm-meta">🦷 Dentysta <span class="score">⭐ 4</span></div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">✅ QA OK</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/gabinet-stomatologiczny-996-996-996" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">P</div>
+          <div class="firm-info">
+            <div class="firm-name">Physio Medica - Rehabilitacja</div>
+            <div class="firm-meta">💪 Fizjoterapeuta <span class="score">⭐ 7</span></div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">✅ QA OK</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/physio-medica-rehabilitacja-1476" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">K</div>
+          <div class="firm-info">
+            <div class="firm-name">Kancelaria Rachunkowa SEMPER FIERI Jarosław Kochnio</div>
+            <div class="firm-meta">📊 Biuro rachunkowe </div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#3b82f622;color:#3b82f6;border-color:#3b82f644">📸 Screenshot</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/kancelaria-rachunkowa-semper-fieri-jaroslaw-kochnio-1904" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">D</div>
+          <div class="firm-info">
+            <div class="firm-name">Dental Elegance</div>
+            <div class="firm-meta">🐾 Weterynarz </div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#3b82f622;color:#3b82f6;border-color:#3b82f644">📸 Screenshot</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/dental-elegance-1747" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">I</div>
+          <div class="firm-info">
+            <div class="firm-name">Instal-Sant Katowice - instalacje grzewcze i sanitarne: kotły gazowe, pompy ciepła, klimatyzacja, C.O., wod.-kan.</div>
+            <div class="firm-meta">🔧 Hydraulik </div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#3b82f622;color:#3b82f6;border-color:#3b82f644">📸 Screenshot</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/instal-sant-katowice-instalacje-grzewcze-1174-1174" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+        <div class="firm-card">
+          <div class="firm-avatar">D</div>
+          <div class="firm-info">
+            <div class="firm-name">Dobry Hydraulik GDAŃSK</div>
+            <div class="firm-meta">🔧 Hydraulik </div>
+          </div>
+          <div class="firm-right">
+            <span class="status-pill" style="background:#3b82f622;color:#3b82f6;border-color:#3b82f644">📸 Screenshot</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/dobry-hydraulik-gda-sk-1001-1001" target="_blank" class="view-btn">Otwórz →</a>
+          </div>
+        </div>
+</div>
+
+<!-- Panel: Sent Today -->
+<div id="panel-sent" class="panel">
+  <div class="section-title">Wysłane dziś <span>4 maili</span></div>
+  
+        <div class="sent-row">
+          <div class="sent-time">02:40</div>
+          <div class="sent-info">
+            <div class="sent-name">Karabuła Maria D., lek. med. Gabinet lekarza rodzinnego NZOZ</div>
+            <div class="sent-email">gabinet@glr.com.pl</div>
+          </div>
+          <div class="sent-right">
+            <span class="avatar-tag">Kacper</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/karabua-maria-d-lek-med-gabinet-lekarza-rodzinnego-nzoz-684" target="_blank" class="view-btn-sm">↗</a>
+          </div>
+        </div>
+        <div class="sent-row">
+          <div class="sent-time">00:48</div>
+          <div class="sent-info">
+            <div class="sent-name">Restauracja Lunch grill&co</div>
+            <div class="sent-email">[emailprotected]</div>
+          </div>
+          <div class="sent-right">
+            <span class="avatar-tag">Zuzanna</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/restauracja-lunch-grill-co-2027-2027" target="_blank" class="view-btn-sm">↗</a>
+          </div>
+        </div>
+        <div class="sent-row">
+          <div class="sent-time">00:16</div>
+          <div class="sent-info">
+            <div class="sent-name">OAZA</div>
+            <div class="sent-email">przychodniaoazalodz@wp.pl</div>
+          </div>
+          <div class="sent-right">
+            <span class="avatar-tag">Kacper</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/oaza-236-236" target="_blank" class="view-btn-sm">↗</a>
+          </div>
+        </div>
+        <div class="sent-row">
+          <div class="sent-time">—</div>
+          <div class="sent-info">
+            <div class="sent-name">Tumielewicz Krzysztof</div>
+            <div class="sent-email">adwokat@tumielewicz.pl</div>
+          </div>
+          <div class="sent-right">
+            <span class="avatar-tag">Zuzanna</span>
+            <a href="https://eamupl.moldbotuser.workers.dev/tumielewicz-krzysztof-1544" target="_blank" class="view-btn-sm">↗</a>
+          </div>
+        </div>
+</div>
+
+<div class="footer">Auto-refresh za <span id="footer-countdown">5:00</span> · Dane: 2026-03-21 09:15:44</div>
 
 <script>
-// ── DATA ──────────────────────────────────────────────────────────────
-const STATUS_COUNTS = {"sent":122,"skipped":11,"url_ok":11,"do_naprawy_content":9,"url_failed":9,"email_not_found":8,"do_naprawy":6,"delivered":2,"qa_approved":2,"screenshot_done":2,"sent_to_approval":2,"do_naprawy_nazwa":1};
-const DAILY_SENDS = 8;
-
-const FIRMS = [
-  {id:513,name:"Kancelaria Adwokata Dawid Gwiazdowski",status:"delivered",email:"biuro@kancelariagwiazdowski.pl",updated:"2026-03-05 16:06"},
-  {id:531,name:"BONCZAR I PARTNERZY",status:"delivered",email:"p.bonczar@bonczar.com.pl",updated:"2026-03-05 16:06"},
-  {id:434,name:"Przychodnia Weterynaryjna NOWOSOLNA",status:"qa_approved",email:"wet@wet-nowosolna.pl",updated:"2026-03-06 17:50"},
-  {id:437,name:"CZENEKA GABINET WETERYNARYJNY",status:"qa_approved",email:"czeneka.wet@gmail.com",updated:"2026-03-06 17:50"},
-  {id:467,name:"Trop. Gabinet weterynaryjny",status:"screenshot_done",email:"quman@o2.pl",updated:"2026-03-06 17:37"},
-  {id:548,name:"Praxis für Physiotherapie Wehner",status:"screenshot_done",email:"absage@physio-praxis-wehner.de",updated:"2026-03-06 17:37"},
-  {id:454,name:"Happy Pet — Anna Włodarczyk",status:"sent_to_approval",email:"anna.wlodarczyk@happy-pet.com.pl",updated:"2026-03-06 16:47"},
-  {id:498,name:"Gabinety Lekarskie",status:"sent_to_approval",email:"poradnienaramowickie@op.pl",updated:"2026-03-06 16:00"},
-  {id:458,name:"Przychodnia Załoga Czworonoga",status:"url_ok",email:"napisz@przychodniazaloga.pl",updated:"2026-03-06 17:49"},
-  {id:441,name:"Gabinet Weterynaryjny MOPS",status:"url_ok",email:"przychodniamops@wp.pl",updated:"2026-03-06 17:34"},
-  {id:525,name:"Fauna Service",status:"url_ok",email:"kontakt@krystian-sieminski.pl",updated:"2026-03-06 16:56"},
-  {id:16,name:"Gabinet stomatologiczny Świerczyński",status:"url_ok",email:"swierczynskitomasz@op.pl",updated:"2026-03-06 16:00"},
-  {id:461,name:"Veterinary cabinet KITA",status:"url_ok",email:"gabinetkita@wp.pl",updated:"2026-03-06 16:00"},
-  {id:479,name:"Hodowla kotów Koc-Pol Cat",status:"url_ok",email:"info@ragdoll.pl",updated:"2026-03-06 16:00"},
-  {id:481,name:"Psia Kość",status:"url_ok",email:"klimczakagata@wp.pl",updated:"2026-03-06 16:00"},
-  {id:488,name:"Salon Inspiracja Medycyna Estetyczna",status:"url_ok",email:"daria.aniolek@buziaczek.pl",updated:"2026-03-06 16:00"},
-  {id:509,name:"Kancelaria Notarialna Jędrej",status:"url_ok",email:"kancelaria@notariuszjedrej.pl",updated:"2026-03-06 16:00"},
-  {id:511,name:"Radtka Katarzyna Doradztwo",status:"url_ok",email:"biuro@radtka.pl",updated:"2026-03-06 16:00"},
-  {id:519,name:"Zwierzętarnia",status:"url_ok",email:"info@zwierzetarnia.pl",updated:"2026-03-06 16:00"}
-];
-
-const AGENTS = [
-  {icon:"🚰",name:"SOP Nalewak",sched:"0 */6 * * *",freq:"co 6h",status:"active",desc:"Orchestrator pipeline — Apify scrape → mega-prompt → outreach draft"},
-  {icon:"📥",name:"Mass Importer",sched:"0 */2 * * *",freq:"co 2h",status:"active",desc:"Google Sheets Mail Merge → SQLite import firm"},
-  {icon:"⚙️",name:"Generator",sched:"0 */2 * * *",freq:"co 2h",status:"active",desc:"mega_prompt → index.html → deploy Vercel CLI"},
-  {icon:"🔗",name:"URL Checker",sched:"0 * * * *",freq:"co 1h",status:"active",desc:"HTTP check deploy_url → url_ok lub url_failed (bash)"},
-  {icon:"🔧",name:"Pipeline Fixer",sched:"0 */3 * * *",freq:"co 3h",status:"active",desc:"Recovery url_failed firm bez re-deploy"},
-  {icon:"📸",name:"Screenshotter",sched:"30 * * * *",freq:"co 1h :30",status:"active",desc:"PNG screenshot + scrolling GIF dla url_ok firm"},
-  {icon:"✅",name:"QA Verifier",sched:"15 * * * *",freq:"co 1h :15",status:"active",desc:"Sprawdza screenshot — język, nazwa firmy, content, adres"},
-  {icon:"📧",name:"Mailer-Rado",sched:"*/30 * * * *",freq:"co 30 min",status:"active",desc:"Wysyła approval request do Rado (user@aima.marketing)"},
-  {icon:"🚀",name:"Approver-Sender",sched:"5,35 * * * *",freq:"co 30 min :05",status:"active",desc:"Czyta 'koty liza masło' → wysyła maile do klientów"},
-  {icon:"📬",name:"Response Collector",sched:"50 */2 * * *",freq:"co 2h :50",status:"active",desc:"Skanuje Gmail — odpowiedzi klientów, bounce, delivered"},
-  {icon:"🔍",name:"Email Finder",sched:"0 */3 * * *",freq:"co 3h",status:"active",desc:"Znajduje brakujące emaile (stara strona → web search)"},
-  {icon:"🧹",name:"Tab Cleaner",sched:"20 */3 * * *",freq:"co 3h :20",status:"active",desc:"Zamyka stare taby *.run.app, *.vercel.app"},
-  {icon:"🌐",name:"Browser Generator",sched:"0 */2 * * *",freq:"co 2h",status:"special",desc:"Generuje prototypy przez AI Studio → Cloud Run deploy"},
-  {icon:"🕵️",name:"Reason Auditor",sched:"45 */4 * * *",freq:"co 4h :45",status:"active",desc:"Waliduje powód kontaktu — prototyp lepszy niż istniejąca strona?"},
-  {icon:"🏗️",name:"Architekt",sched:"—",freq:"disabled",status:"disabled",desc:"Monitoring pipeline health, bottleneck detection"},
-  {icon:"🔴",name:"Red Team Auditor",sched:"—",freq:"disabled",status:"disabled",desc:"Identyfikuje blind spoty, race conditions, false positives"}
-];
-
-// ── TABS ──────────────────────────────────────────────────────────────
-function show(tab, btn) {
-  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('on'));
-  document.getElementById('panel-'+tab).classList.add('on');
-  btn.classList.add('on');
+function showTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'approvals') btn.classList.add('orange');
+  else if (id === 'sent') btn.classList.add('blue');
+  else btn.classList.add('green');
 }
 
-// ── KANBAN ────────────────────────────────────────────────────────────
-const COLS = [
-  {key:"url_ok",     label:"URL OK",           color:"#1d4ed8", bg:"#1e3a5f33"},
-  {key:"screenshot_done", label:"Screenshot", color:"#7c3aed", bg:"#4c1d9522"},
-  {key:"qa_approved",label:"QA ✓",            color:"#0891b2", bg:"#164e6322"},
-  {key:"sent_to_approval",label:"→ Rado",     color:"#d97706", bg:"#78350f22"},
-  {key:"approved",   label:"Approved",         color:"#16a34a", bg:"#14532d22"},
-  {key:"delivered",  label:"Delivered 🎉",     color:"#22c55e", bg:"#052e1622"}
-];
-
-function truncEmail(e){if(!e)return'—';const[a,d]=e.split('@');return(a.length>8?a.slice(0,6)+'…':a)+'@'+d;}
-function timeAgo(dt){const d=new Date(dt.replace(' ','T'));const m=Math.round((Date.now()-d)/60000);if(m<60)return m+'m ago';if(m<1440)return Math.round(m/60)+'h ago';return Math.round(m/1440)+'d ago';}
-
-const board = document.getElementById('kanban-board');
-COLS.forEach(col=>{
-  const firms = FIRMS.filter(f=>f.status===col.key);
-  const div = document.createElement('div');
-  div.style.minWidth='160px';div.style.maxWidth='180px';
-  div.innerHTML=`<div class="col-head" style="color:${col.color};background:${col.bg};border:1px solid ${col.color}44">${col.label} <span class="opacity-60">(${firms.length})</span></div>`
-    + (firms.length===0?`<div class="text-xs text-gray-600 text-center py-3">empty</div>`
-      :firms.map(f=>`<div class="firm-card">
-        <div class="text-xs font-semibold text-white leading-tight mb-1">${f.name}</div>
-        <div class="text-xs text-gray-500">${truncEmail(f.email)}</div>
-        <div class="text-xs text-gray-600 mt-1">${timeAgo(f.updated)}</div>
-      </div>`).join(''));
-  board.appendChild(div);
-});
-
-// ── AGENTS ────────────────────────────────────────────────────────────
-const agGrid = document.getElementById('agents-grid');
-AGENTS.forEach(a=>{
-  const pillClass = a.status==='active'?'pill-ok':a.status==='special'?'pill-spe':'pill-dis';
-  const schedColor = a.status==='disabled'?'text-red-400':a.status==='special'?'text-purple-400':'text-green-400';
-  agGrid.innerHTML+=`<div class="card p-3">
-    <div class="flex items-start justify-between gap-2 mb-1">
-      <div class="flex items-center gap-2 flex-1 min-w-0">
-        <span class="text-lg flex-shrink-0">${a.icon}</span>
-        <div class="min-w-0">
-          <div class="font-semibold text-white text-sm truncate">${a.name}</div>
-          <span class="pill ${pillClass}">${a.status}</span>
-        </div>
-      </div>
-      <div class="text-right flex-shrink-0">
-        <div class="font-mono text-xs ${schedColor}">${a.sched}</div>
-        <div class="text-xs text-gray-600">${a.freq}</div>
-      </div>
-    </div>
-    <p class="text-xs text-gray-400 mt-2 leading-relaxed">${a.desc}</p>
-  </div>`;
-});
-
-// ── STATS ─────────────────────────────────────────────────────────────
-const total = Object.values(STATUS_COUNTS).reduce((a,b)=>a+b,0);
-const sent = STATUS_COUNTS['sent']||0;
-const delivered = STATUS_COUNTS['delivered']||0;
-const inReview = (STATUS_COUNTS['qa_approved']||0)+(STATUS_COUNTS['sent_to_approval']||0)+(STATUS_COUNTS['screenshot_done']||0);
-const needFix = (STATUS_COUNTS['do_naprawy']||0)+(STATUS_COUNTS['do_naprawy_content']||0)+(STATUS_COUNTS['do_naprawy_nazwa']||0)+(STATUS_COUNTS['url_failed']||0);
-const urlOk = STATUS_COUNTS['url_ok']||0;
-
-const sGrid = document.getElementById('stats-grid');
-sGrid.innerHTML=`
-<div class="grid grid-cols-2 gap-3 mb-4 sm:grid-cols-4">
-  <div class="card p-4 text-center">
-    <div class="stat-num text-white">${total}</div>
-    <div class="text-xs text-gray-500 mt-1">Total Firms</div>
-  </div>
-  <div class="card p-4 text-center">
-    <div class="stat-num text-green-400">${sent+delivered}</div>
-    <div class="text-xs text-gray-500 mt-1">Sent + Delivered</div>
-  </div>
-  <div class="card p-4 text-center">
-    <div class="stat-num text-yellow-400">${inReview}</div>
-    <div class="text-xs text-gray-500 mt-1">In Review</div>
-  </div>
-  <div class="card p-4 text-center">
-    <div class="stat-num text-red-400">${needFix}</div>
-    <div class="text-xs text-gray-500 mt-1">Need Fix</div>
-  </div>
-</div>
-
-<div class="card p-4 mb-4 flex items-center gap-4">
-  <div class="text-3xl">📮</div>
-  <div>
-    <div class="text-xs text-gray-500 uppercase tracking-wide font-semibold">Daily Sends Today</div>
-    <div class="stat-num text-blue-400">${DAILY_SENDS}</div>
-    <div class="text-xs text-gray-600">limit 60/day</div>
-  </div>
-  <div class="ml-auto">
-    <div class="w-32 bg-gray-800 rounded-full h-3">
-      <div class="h-3 rounded-full bg-blue-500" style="width:${Math.round(DAILY_SENDS/60*100)}%"></div>
-    </div>
-    <div class="text-xs text-gray-600 text-right mt-1">${Math.round(DAILY_SENDS/60*100)}% of limit</div>
-  </div>
-</div>
-
-<div class="card p-4">
-  <div class="text-sm font-semibold text-white mb-3">Pipeline Throughput</div>
-  ${[
-    {label:'url_ok — Ready',val:STATUS_COUNTS['url_ok']||0,color:'bg-blue-500',total:total},
-    {label:'screenshot_done',val:STATUS_COUNTS['screenshot_done']||0,color:'bg-purple-500',total:total},
-    {label:'qa_approved',val:STATUS_COUNTS['qa_approved']||0,color:'bg-cyan-500',total:total},
-    {label:'sent_to_approval',val:STATUS_COUNTS['sent_to_approval']||0,color:'bg-amber-500',total:total},
-    {label:'sent',val:STATUS_COUNTS['sent']||0,color:'bg-green-500',total:total},
-    {label:'delivered',val:STATUS_COUNTS['delivered']||0,color:'bg-emerald-400',total:total},
-    {label:'skipped',val:STATUS_COUNTS['skipped']||0,color:'bg-gray-500',total:total},
-    {label:'url_failed',val:STATUS_COUNTS['url_failed']||0,color:'bg-red-500',total:total},
-    {label:'do_naprawy (all)',val:(STATUS_COUNTS['do_naprawy']||0)+(STATUS_COUNTS['do_naprawy_content']||0)+(STATUS_COUNTS['do_naprawy_nazwa']||0),color:'bg-orange-500',total:total},
-    {label:'email_not_found',val:STATUS_COUNTS['email_not_found']||0,color:'bg-rose-700',total:total},
-  ].map(r=>`<div class="flex items-center gap-2 mb-2">
-    <div class="text-xs text-gray-400 w-40 truncate">${r.label}</div>
-    <div class="flex-1 bg-gray-800 rounded h-2">
-      <div class="${r.color} h-2 rounded" style="width:${Math.max(2,Math.round(r.val/r.total*100))}%"></div>
-    </div>
-    <div class="text-xs font-mono text-white w-6 text-right">${r.val}</div>
-  </div>`).join('')}
-</div>`;
+// Countdown to auto-refresh (5 minutes)
+let seconds = 300;
+function tick() {
+  seconds--;
+  if (seconds <= 0) { location.reload(); return; }
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  const t = m + ':' + String(s).padStart(2, '0');
+  document.getElementById('countdown').textContent = t;
+  document.getElementById('footer-countdown').textContent = t;
+  setTimeout(tick, 1000);
+}
+setTimeout(tick, 1000);
 </script>
 </body>
 </html>
